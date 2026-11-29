@@ -1,0 +1,2172 @@
+(() => {
+  'use strict';
+
+  const DATA = window.ALFAROOQ_POS_DATA;
+  const esc = (s) =>
+    String(s ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }[c]));
+  const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+  const ICON = {
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>',
+    dinein: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M16 3v18M16 3c2.5 0 4 2.5 4 6s-1.5 5-4 5"/></svg>',
+    takeaway: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    delivery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M9 17.5h6M4 15h10l3-5h-3l-1-3H8"/><path d="M14 10h4l2 5"/></svg>',
+    closed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M9 14h6"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 10.5a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="6"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  };
+
+  let ctx = null;
+  let clockTimer = null;
+
+  const ui = {
+    route: 'home', // home | orders | table | dine | menu | cart | customer | bill | closed
+    hubTab: 'dinein', // dinein | takeaway | delivery
+    tableArea: 'non-ac', // non-ac | ac
+    tableNo: 1,
+    orderNo: null,
+    menuTarget: { kind: 'cart' }, // { kind:'cart' } | { kind:'table', tableNo } | { kind:'order', orderNo }
+    customerMode: { next: null, orderNo: null },
+    billFresh: false,
+    homeMenuOpen: false,
+    chooserOpen: false,
+    dishModal: null,
+    orderPopupNo: null,
+    activeCategory: 'Rice',
+    cart: [],
+    cartType: 'takeaway', // takeaway | delivery
+    cartCustomer: { name: '', phone: '', address: '' },
+    history: [],
+  };
+
+  function getOrders() {
+    return Array.isArray(ctx.getState().orders) ? ctx.getState().orders : [];
+  }
+
+  function getMenu() {
+    return (Array.isArray(ctx.getState().menu) ? ctx.getState().menu : []).filter(
+      (m) => m.available !== false
+    );
+  }
+
+  function orderNoOf(o) {
+    if (Number.isFinite(Number(o.no)) && Number(o.no) > 0) return Number(o.no);
+    const match = String(o.id || '').match(/(\d+)/);
+    return match ? Number(match[1]) : 0;
+  }
+
+  function nextOrderNumber() {
+    const state = ctx.getState();
+    const maxNo = getOrders().reduce((m, o) => Math.max(m, orderNoOf(o)), 0);
+    return Math.max(Number(state.nextOrderNo) || 1, maxNo + 1);
+  }
+
+  function orderStatusOf(o) {
+    if (o.posStatus === 'cancelled' || o.status === 'Cancelled') return 'cancelled';
+    if (
+      o.posStatus === 'closed' ||
+      (!o.posStatus && (o.payment === 'Paid' || ['Served', 'Delivered'].includes(o.status)))
+    ) {
+      return 'closed';
+    }
+    return 'active';
+  }
+
+  function orderTypeKey(o) {
+    const t = String(o.type || '').toLowerCase();
+    if (t.includes('dine')) return 'dinein';
+    if (t.includes('deliv')) return 'delivery';
+    return 'takeaway';
+  }
+
+  function orderTypeLabel(o) {
+    const k = orderTypeKey(o);
+    return k === 'dinein' ? 'Dine In' : k === 'delivery' ? 'Delivery' : 'Takeaway';
+  }
+
+  function isOrderPaid(o) {
+    return Boolean(o.paid || o.payment === 'Paid');
+  }
+
+  function orderTableNo(o) {
+    if (Number.isFinite(Number(o.tableNo)) && Number(o.tableNo) > 0) return Number(o.tableNo);
+    const m = String(o.table || '').match(/(\d+)/);
+    return m ? Number(m[1]) : 0;
+  }
+
+  function tableAreaOf(tableNo) {
+    return Number(tableNo) <= 4 ? 'non-ac' : 'ac';
+  }
+
+  function tableAreaLabel(tableNo) {
+    return tableAreaOf(tableNo) === 'non-ac' ? 'Non-AC' : 'AC';
+  }
+
+  function activeOrdersOfType(typeKey) {
+    return getOrders()
+      .filter((o) => orderStatusOf(o) === 'active' && orderTypeKey(o) === typeKey)
+      .sort((a, b) => new Date(a.createdAt || a.time) - new Date(b.createdAt || b.time));
+  }
+
+  function tableOrders(tableNo) {
+    return getOrders()
+      .filter(
+        (o) =>
+          orderStatusOf(o) === 'active' &&
+          orderTypeKey(o) === 'dinein' &&
+          orderTableNo(o) === Number(tableNo)
+      )
+      .sort((a, b) => (Number(a.seat) || 1) - (Number(b.seat) || 1));
+  }
+
+  function freeSeat(tableNo) {
+    const used = new Set(tableOrders(tableNo).map((o) => Number(o.seat) || 1));
+    for (let s = 1; s <= DATA.MAX_ORDERS_PER_TABLE; s++) {
+      if (!used.has(s)) return s;
+    }
+    return null;
+  }
+
+  function busyTablesCount(area = null) {
+    const tables = area
+      ? DATA.TABLES.filter((t) => t.area === area)
+      : DATA.TABLES;
+    return tables.filter((t) => tableOrders(t.no).length > 0).length;
+  }
+
+  function isSameDay(ts, ref = new Date()) {
+    if (!ts) return false;
+    const d = new Date(ts);
+    return (
+      d.getFullYear() === ref.getFullYear() &&
+      d.getMonth() === ref.getMonth() &&
+      d.getDate() === ref.getDate()
+    );
+  }
+
+  function closedTodayOrders() {
+    return getOrders()
+      .filter((o) => {
+        const st = orderStatusOf(o);
+        if (st === 'active') return false;
+        return isSameDay(o.closedAt || o.createdAt || o.time);
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.closedAt || b.createdAt || b.time) -
+          new Date(a.closedAt || a.createdAt || a.time)
+      );
+  }
+
+  function formatClock(ts) {
+    if (!ts) return '';
+    return new Date(ts).toLocaleTimeString('en-IN', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  }
+
+  function formatElapsed(ts) {
+    if (!ts) return 'just now';
+    const diffMin = Math.max(0, Math.floor((Date.now() - new Date(ts).getTime()) / 60000));
+    if (diffMin < 1) return 'just now';
+    if (diffMin < 60) return `${diffMin} min`;
+    const hrs = Math.floor(diffMin / 60);
+    const rem = diffMin % 60;
+    return rem ? `${hrs}h ${rem}m` : `${hrs}h`;
+  }
+
+  function lineQty(line) {
+    return Number(line.quantity ?? line.qty ?? 1);
+  }
+
+  function lineTotal(line) {
+    return Number(line.price || 0) * lineQty(line);
+  }
+
+  function orderItemCount(lines) {
+    return (lines || []).reduce((sum, l) => sum + lineQty(l), 0);
+  }
+
+  function orderSubtotal(lines) {
+    return (lines || []).reduce((sum, l) => sum + lineTotal(l), 0);
+  }
+
+  function lineDisplayName(line) {
+    if (line.billName) return line.billName;
+    if (line.variantLabel && !String(line.name || '').toLowerCase().includes(line.variantLabel.toLowerCase())) {
+      return `${line.variantLabel} ${line.name}`;
+    }
+    return line.name || 'Item';
+  }
+
+  function lineSubLabel(line) {
+    const parts = [];
+    if (line.variantLabel) parts.push(line.variantLabel);
+    if (line.sizeLabel) parts.push(line.sizeLabel);
+    else if (line.size && line.size !== 'regular') parts.push(line.size[0].toUpperCase() + line.size.slice(1));
+    parts.push(`${money(line.price)} each`);
+    return parts.join(' · ');
+  }
+
+  function orderLinesSummary(o) {
+    return (o.items || []).map((l) => lineDisplayName(l)).join(', ') || 'No items';
+  }
+
+  function findOrderByNo(no) {
+    return getOrders().find((o) => orderNoOf(o) === Number(no)) || null;
+  }
+
+  function navigate(route, opts = {}, push = true) {
+    if (push && ui.route !== route) {
+      ui.history.push({
+        route: ui.route,
+        hubTab: ui.hubTab,
+        tableArea: ui.tableArea,
+        tableNo: ui.tableNo,
+        orderNo: ui.orderNo,
+        menuTarget: { ...ui.menuTarget },
+        customerMode: { ...ui.customerMode },
+        billFresh: ui.billFresh,
+      });
+    }
+    ui.route = route;
+    if (opts.hubTab) ui.hubTab = opts.hubTab;
+    if (opts.tableArea) ui.tableArea = opts.tableArea;
+    if (opts.tableNo != null) ui.tableNo = Number(opts.tableNo);
+    if (opts.orderNo != null) ui.orderNo = Number(opts.orderNo);
+    if (opts.menuTarget) ui.menuTarget = opts.menuTarget;
+    if (opts.customerMode) ui.customerMode = opts.customerMode;
+    if (opts.billFresh !== undefined) ui.billFresh = opts.billFresh;
+    ui.homeMenuOpen = false;
+    render();
+  }
+
+  function goBack() {
+    const prev = ui.history.pop();
+    if (!prev) {
+      ui.route = 'home';
+      render();
+      return;
+    }
+    Object.assign(ui, prev);
+    ui.homeMenuOpen = false;
+    render();
+  }
+
+  function goHome() {
+    ui.history = [];
+    ui.route = 'home';
+    ui.homeMenuOpen = false;
+    ui.chooserOpen = false;
+    ui.orderPopupNo = null;
+    ui.dishModal = null;
+    render();
+  }
+
+  function recalcOrderTotals(o) {
+    const sub = orderSubtotal(o.items);
+    o.subtotal = sub;
+    o.discount = 0;
+    o.discountType = 'amount';
+    o.taxRate = 0;
+    o.taxAmount = 0;
+    o.total = sub;
+    o.amountPaid = isOrderPaid(o) ? sub : 0;
+  }
+
+  async function saveState() {
+    return ctx.persist();
+  }
+
+  function buildOrderObject({ typeKey, tableNo, seat, items, customer }) {
+    const state = ctx.getState();
+    const no = nextOrderNumber();
+    state.nextOrderNo = no + 1;
+    const sub = orderSubtotal(items);
+    const type =
+      typeKey === 'dinein' ? 'Dine-in' : typeKey === 'delivery' ? 'Delivery' : 'Takeaway';
+    return {
+      id: `#${no}`,
+      no,
+      type,
+      status: 'Received',
+      posStatus: 'active',
+      paid: false,
+      payment: 'Pending',
+      paymentMethod: 'Cash',
+      amountPaid: 0,
+      table: typeKey === 'dinein' ? `Table ${tableNo}` : '',
+      tableNo: typeKey === 'dinein' ? Number(tableNo) : null,
+      seat: typeKey === 'dinein' ? Number(seat) : null,
+      customer: typeKey === 'delivery' ? String(customer?.name || '').trim() : '',
+      customerPhone: typeKey === 'delivery' ? String(customer?.phone || '').trim() : '',
+      address: typeKey === 'delivery' ? String(customer?.address || '').trim() : '',
+      items: items.map((x) => ({ ...x })),
+      subtotal: sub,
+      discount: 0,
+      discountType: 'amount',
+      taxRate: 0,
+      taxAmount: 0,
+      costOfGoods: 0,
+      recipeCostComplete: false,
+      total: sub,
+      createdAt: new Date().toISOString(),
+      closedAt: null,
+    };
+  }
+
+  function mergeCartLine(lines, newLine) {
+    const existing = lines.find(
+      (l) =>
+        l.menuItemId === newLine.menuItemId &&
+        String(l.variant || '') === String(newLine.variant || '') &&
+        String(l.size || '') === String(newLine.size || '')
+    );
+    if (existing) {
+      const nextQty = Math.min(99, lineQty(existing) + lineQty(newLine));
+      existing.quantity = nextQty;
+      existing.qty = nextQty;
+    } else {
+      lines.push({ ...newLine });
+    }
+  }
+
+  function getTargetLines() {
+    if (ui.menuTarget.kind === 'order') {
+      return findOrderByNo(ui.menuTarget.orderNo)?.items || [];
+    }
+    if (ui.menuTarget.kind === 'cart') {
+      return ui.cart;
+    }
+    return [];
+  }
+
+  function itemCountInTarget(itemId) {
+    return getTargetLines()
+      .filter((l) => l.menuItemId === itemId)
+      .reduce((s, l) => s + lineQty(l), 0);
+  }
+
+  function returningCustomerFor(phone) {
+    const key = DATA.phoneKey(phone);
+    if (key.length < 10) return null;
+    const matches = getOrders()
+      .filter((o) => orderTypeKey(o) === 'delivery' && DATA.phoneKey(o.customerPhone) === key)
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    if (!matches.length) return null;
+    const latest = matches[0];
+    return {
+      name: latest.customer || '',
+      phone: latest.customerPhone || phone,
+      address: latest.address || '',
+    };
+  }
+
+  function printThermalBill(o) {
+    const w = window.open('', '_blank', 'width=420,height=680');
+    if (!w) {
+      ctx.toast('Allow pop-ups to print this bill.');
+      return;
+    }
+    const no = orderNoOf(o);
+    const typeKey = orderTypeKey(o);
+    const typeBadge =
+      typeKey === 'dinein'
+        ? `DINE IN · TABLE ${orderTableNo(o)}`
+        : typeKey === 'delivery'
+        ? 'DELIVERY'
+        : 'TAKEAWAY';
+    const dt = new Date(o.createdAt || Date.now()).toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const rows = (o.items || [])
+      .map(
+        (l) => `<tr>
+          <td>${lineQty(l)}</td>
+          <td>${esc(lineDisplayName(l))}${l.sizeLabel ? ` (${esc(l.sizeLabel)})` : ''}</td>
+          <td>${Number(lineTotal(l))}</td>
+        </tr>`
+      )
+      .join('');
+    const custBlock =
+      typeKey === 'delivery' && (o.customer || o.customerPhone || o.address)
+        ? `<div class="cust">
+            <div class="k">DELIVER TO</div>
+            ${o.customer ? `<div><b>${esc(o.customer)}</b></div>` : ''}
+            ${o.customerPhone ? `<div>Ph: ${esc(DATA.formatPhone(o.customerPhone))}</div>` : ''}
+            ${o.address ? `<div>${esc(o.address)}</div>` : ''}
+          </div>`
+        : '';
+
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Bill #${no}</title><style>
+      *{box-sizing:border-box}
+      body{font:12px/1.45 'Poppins',Arial,sans-serif;color:#111;width:72mm;margin:10px auto;padding:0 2mm}
+      .head{text-align:center;padding-bottom:8px;border-bottom:1px dashed #999}
+      .head h1{margin:0;font-size:18px;letter-spacing:.05em}
+      .head p{margin:2px 0 0;font-size:10px;letter-spacing:.08em;color:#555}
+      .meta{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #999}
+      .badge{font-size:9px;font-weight:700;padding:2px 6px;border:1px solid #d92e2e;color:#d92e2e;border-radius:4px}
+      .cust{padding:8px 0;border-bottom:1px dashed #999;font-size:11px}
+      .cust .k{font-size:9px;color:#666;letter-spacing:.06em}
+      table{width:100%;border-collapse:collapse;margin:8px 0}
+      th{font-size:9px;color:#666;text-align:left;padding-bottom:4px}
+      th:last-child,td:last-child{text-align:right}
+      td{padding:4px 0;vertical-align:top}
+      .tot{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px dashed #999;border-bottom:1px dashed #999;font-weight:800;font-size:16px}
+      .thanks{text-align:center;color:#555;font-size:11px;margin-top:10px}
+      @media print{@page{size:72mm auto;margin:2mm}}
+    </style></head><body>
+      <div class="head"><h1>${esc(DATA.RESTAURANT.name)}</h1><p>${esc(DATA.RESTAURANT.sub)}</p></div>
+      <div class="meta"><div><b>Order #${no}</b><div style="font-size:10px;color:#666">${esc(dt)}</div></div><span class="badge">${esc(typeBadge)}</span></div>
+      ${custBlock}
+      <table><thead><tr><th>QTY</th><th>ITEM</th><th>AMT</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="tot"><span>TOTAL</span><span>${money(o.total)}</span></div>
+      <p class="thanks">${esc(DATA.RESTAURANT.footer)}</p>
+      <script>window.onload=()=>window.print()</script>
+    </body></html>`);
+    w.document.close();
+  }
+
+  function renderSwipeHandle(id, label, full = false) {
+    return `<div class="pos-swipe-track ${full ? 'full' : ''}" data-swipe-id="${esc(id)}" data-swipe-label="${esc(label)}">
+      <div class="pos-swipe-fill" style="width:0"><span>${esc(label)}</span></div>
+      <div class="pos-swipe-handle" title="Drag left">${ICON.cart}</div>
+    </div>`;
+  }
+
+  function bindSwipeHandles(root, onCommitMap) {
+    root.querySelectorAll('.pos-swipe-track').forEach((track) => {
+      const id = track.dataset.swipeId;
+      const handle = track.querySelector('.pos-swipe-handle');
+      const fill = track.querySelector('.pos-swipe-fill');
+      const commitFn = onCommitMap[id];
+      if (!handle || !fill || !commitFn) return;
+
+      let startX = 0;
+      let dragging = false;
+      let currentOffset = 0;
+      let maxDrag = 140;
+
+      const reset = () => {
+        handle.style.transition = 'transform 180ms cubic-bezier(0.2,0.8,0.2,1)';
+        fill.style.transition = 'width 180ms cubic-bezier(0.2,0.8,0.2,1)';
+        handle.style.transform = 'translateX(0px)';
+        fill.style.width = '0px';
+        currentOffset = 0;
+      };
+
+      const startDrag = (clientX) => {
+        dragging = true;
+        startX = clientX;
+        const rowWidth = track.parentElement ? track.parentElement.clientWidth : track.clientWidth;
+        maxDrag = Math.max(110, Math.min(240, rowWidth * 0.55));
+        handle.style.transition = 'none';
+        fill.style.transition = 'none';
+      };
+
+      const moveDrag = (clientX) => {
+        if (!dragging) return;
+        const dx = clientX - startX;
+        if (dx > 0) {
+          // Rubber-band resistance right
+          currentOffset = Math.min(18, dx * 0.2);
+          handle.style.transform = `translateX(${currentOffset}px)`;
+          fill.style.width = '0px';
+        } else {
+          const dist = Math.min(maxDrag, -dx);
+          currentOffset = -dist;
+          handle.style.transform = `translateX(${currentOffset}px)`;
+          fill.style.width = `${dist + 48}px`;
+        }
+      };
+
+      const endDrag = async () => {
+        if (!dragging) return;
+        dragging = false;
+        const ratio = Math.max(0, -currentOffset) / maxDrag;
+        if (ratio >= 0.55) {
+          const ok = await commitFn();
+          if (!ok) reset();
+        } else {
+          if (Math.abs(currentOffset) < 4) {
+            // Nudge feedback on tap
+            handle.style.transition = 'transform 120ms ease';
+            handle.style.transform = 'translateX(-10px)';
+            setTimeout(reset, 130);
+          } else {
+            reset();
+          }
+        }
+      };
+
+      handle.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        handle.setPointerCapture(e.pointerId);
+        startDrag(e.clientX);
+      });
+      handle.addEventListener('pointermove', (e) => moveDrag(e.clientX));
+      handle.addEventListener('pointerup', endDrag);
+      handle.addEventListener('pointercancel', endDrag);
+    });
+  }
+
+  function showConfirmModal({ title, body, confirmLabel, cancelLabel, onConfirm }) {
+    const overlay = document.createElement('div');
+    overlay.className = 'pos-modal-overlay';
+    overlay.innerHTML = `<div class="pos-popcard-wrap">
+      <div class="pos-popcard">
+        <h3 style="margin:0 0 6px;font-size:17px">${esc(title)}</h3>
+        <p style="margin:0 0 16px;font-size:13px;color:var(--pos-muted);line-height:1.45">${esc(body)}</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button type="button" class="pos-primary-btn" id="pos-conf-yes">${esc(confirmLabel)}</button>
+          <button type="button" class="pos-secondary-btn" id="pos-conf-no">${esc(cancelLabel)}</button>
+        </div>
+      </div>
+    </div>`;
+    document.body.append(overlay);
+    const close = () => overlay.remove();
+    overlay.onclick = (e) => {
+      if (e.target === overlay) close();
+    };
+    overlay.querySelector('#pos-conf-no').onclick = close;
+    overlay.querySelector('#pos-conf-yes').onclick = async () => {
+      close();
+      await onConfirm();
+    };
+  }
+
+  function confirmCancelOrder(o, afterCancel) {
+    const no = orderNoOf(o);
+    const st = orderStatusOf(o);
+    const tk = orderTypeKey(o);
+    const lines = o.items || [];
+    if (st === 'active' && lines.length === 0) {
+      const state = ctx.getState();
+      state.orders = getOrders().filter((x) => x !== o);
+      saveState().then(() => {
+        if (afterCancel) afterCancel(true);
+        else render();
+      });
+      return;
+    }
+    let body = "It won't count in today's total.";
+    if (st === 'active' && tk === 'dinein') {
+      body = `Table ${orderTableNo(o)}'s seat is freed. It won't count in today's total.`;
+    } else if (st === 'active') {
+      body = `It leaves the active orders and is not ${tk === 'delivery' ? 'delivered' : 'handed over'}. It won't count in today's total.`;
+    } else if (st === 'closed') {
+      body = `It stays in Closed orders marked Cancelled and won't count in today's total.`;
+    }
+    if (isOrderPaid(o) && Number(o.total) > 0) {
+      body += ` Return ${money(o.total)} to the customer.`;
+    }
+    showConfirmModal({
+      title: `Cancel order #${no}?`,
+      body,
+      confirmLabel: 'Cancel order',
+      cancelLabel: 'Keep order',
+      onConfirm: async () => {
+        o.posStatus = 'cancelled';
+        o.status = 'Cancelled';
+        o.closedAt = new Date().toISOString();
+        await saveState();
+        ui.orderPopupNo = null;
+        if (afterCancel) afterCancel(false);
+        else render();
+      },
+    });
+  }
+
+  // ---------- Screen 1 & 2: Home ----------
+  function renderHome(frame) {
+    frame.className = 'pos-frame home-frame';
+    const todayStr = new Date().toLocaleDateString('en-IN', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+    });
+    const busyCount = busyTablesCount();
+    const takeawayCount = activeOrdersOfType('takeaway').length;
+    const deliveryCount = activeOrdersOfType('delivery').length;
+    const closedCount = closedTodayOrders().filter((o) => orderStatusOf(o) === 'closed').length;
+    const cartQty = orderItemCount(ui.cart);
+    const cartAmt = orderSubtotal(ui.cart);
+
+    const adminItems = ctx.getAdminMenuItems();
+
+    frame.innerHTML = `
+      <header class="pos-home-head">
+        <div class="pos-brand-wrap">
+          <div class="pos-af-logo">AF</div>
+          <div class="pos-brand-text">
+            <h1>${esc(ctx.getRestaurantName())}</h1>
+            <p>${esc(DATA.RESTAURANT.tagline)} · ${esc(todayStr)}</p>
+          </div>
+        </div>
+        <button type="button" class="pos-icon-btn" id="pos-home-menu-btn" aria-label="Menu" aria-haspopup="menu" aria-expanded="${ui.homeMenuOpen}">${ICON.menu}</button>
+        ${
+          ui.homeMenuOpen
+            ? `<div class="pos-menu-backdrop" id="pos-menu-backdrop"></div>
+               <div class="pos-home-menu" role="menu">
+                 <div class="pos-home-menu-title">Menu</div>
+                 ${adminItems
+                   .map(
+                     ([id, icon, label]) =>
+                       `<button type="button" class="pos-home-menu-item" data-admin-page="${esc(id)}"><span>${icon}</span><span>${esc(label)}</span></button>`
+                   )
+                   .join('')}
+                 <div class="pos-home-menu-sep"></div>
+                 <button type="button" class="pos-home-menu-item danger" id="pos-signout-btn"><span>↪</span><span>Sign out</span></button>
+               </div>`
+            : ''
+        }
+      </header>
+
+      <div class="pos-home-stack">
+        <button type="button" class="pos-mode-card" data-hub="dinein">
+          <span class="pos-mode-icon">${ICON.dinein}</span>
+          <span class="pos-mode-info"><strong>Dine In</strong><span>tables busy</span></span>
+          <span class="pos-mode-right"><strong class="pos-mode-count ${busyCount ? '' : 'zero'}">${busyCount}</strong><span class="pos-chevron">›</span></span>
+        </button>
+
+        <button type="button" class="pos-mode-card" data-hub="takeaway">
+          <span class="pos-mode-icon">${ICON.takeaway}</span>
+          <span class="pos-mode-info"><strong>Takeaway</strong><span>orders waiting</span></span>
+          <span class="pos-mode-right"><strong class="pos-mode-count ${takeawayCount ? '' : 'zero'}">${takeawayCount}</strong><span class="pos-chevron">›</span></span>
+        </button>
+
+        <button type="button" class="pos-mode-card" data-hub="delivery">
+          <span class="pos-mode-icon">${ICON.delivery}</span>
+          <span class="pos-mode-info"><strong>Delivery</strong><span>orders to deliver</span></span>
+          <span class="pos-mode-right"><strong class="pos-mode-count ${deliveryCount ? '' : 'zero'}">${deliveryCount}</strong><span class="pos-chevron">›</span></span>
+        </button>
+
+        <button type="button" class="pos-new-order-btn" id="pos-new-order-hero">
+          <span class="pos-new-order-plus">+</span>
+          <span class="pos-new-order-title">NEW ORDER</span>
+          <span class="pos-new-order-sub">Dine In, Takeaway or Delivery</span>
+        </button>
+
+        ${
+          cartQty > 0
+            ? `<button type="button" class="pos-continue-btn" id="pos-continue-cart">
+                <span>Continue ${ui.cartType === 'delivery' ? 'Delivery' : 'Takeaway'} (${cartQty} ${cartQty === 1 ? 'item' : 'items'})</span>
+                <span>${money(cartAmt)} ›</span>
+              </button>`
+            : ''
+        }
+
+        <button type="button" class="pos-mode-card" id="pos-open-closed">
+          <span class="pos-mode-icon">${ICON.closed}</span>
+          <span class="pos-mode-info"><strong>Closed<br>orders</strong></span>
+          <span class="pos-mode-right"><strong class="pos-mode-count ${closedCount ? '' : 'zero'}">${closedCount}</strong><span class="pos-chevron">›</span></span>
+        </button>
+      </div>
+    `;
+
+    frame.querySelector('#pos-home-menu-btn').onclick = () => {
+      ui.homeMenuOpen = !ui.homeMenuOpen;
+      render();
+    };
+    const backdrop = frame.querySelector('#pos-menu-backdrop');
+    if (backdrop) backdrop.onclick = () => { ui.homeMenuOpen = false; render(); };
+    frame.querySelectorAll('[data-admin-page]').forEach((b) => {
+      b.onclick = () => {
+        ui.homeMenuOpen = false;
+        ctx.openAdminPage(b.dataset.adminPage);
+      };
+    });
+    const signoutBtn = frame.querySelector('#pos-signout-btn');
+    if (signoutBtn) signoutBtn.onclick = () => ctx.logout();
+
+    frame.querySelectorAll('[data-hub]').forEach((b) => {
+      b.onclick = () => navigate('orders', { hubTab: b.dataset.hub });
+    });
+    frame.querySelector('#pos-new-order-hero').onclick = () => {
+      ui.chooserOpen = true;
+      render();
+    };
+    const contBtn = frame.querySelector('#pos-continue-cart');
+    if (contBtn) contBtn.onclick = () => navigate('cart');
+    frame.querySelector('#pos-open-closed').onclick = () => navigate('closed');
+  }
+
+  function renderChooserModal() {
+    if (!ui.chooserOpen) return '';
+    return `<div class="pos-modal-overlay" id="pos-chooser-overlay">
+      <div class="pos-popcard-wrap">
+        <div class="pos-popcard">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+            <div>
+              <h3 style="margin:0;font-size:18px;font-weight:700">New order</h3>
+              <p style="margin:2px 0 0;font-size:12.5px;color:var(--pos-muted)">Dine In, Takeaway or Delivery?</p>
+            </div>
+            <button type="button" class="pos-icon-btn" id="pos-chooser-close" style="width:36px;height:36px">✕</button>
+          </div>
+          <div class="pos-chooser-grid">
+            <button type="button" class="pos-chooser-opt" data-choose="dinein">
+              <span class="pos-mode-icon">${ICON.dinein}</span>
+              <strong>Dine In</strong>
+              <span>Pick a table</span>
+            </button>
+            <button type="button" class="pos-chooser-opt" data-choose="takeaway">
+              <span class="pos-mode-icon">${ICON.takeaway}</span>
+              <strong>Takeaway</strong>
+              <span>Go to menu</span>
+            </button>
+            <button type="button" class="pos-chooser-opt" data-choose="delivery">
+              <span class="pos-mode-icon">${ICON.delivery}</span>
+              <strong>Delivery</strong>
+              <span>Go to menu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // ---------- Screen 4, 9, 13: Orders Hub ----------
+  function renderOrdersHub(frame) {
+    const dineBusy = busyTablesCount();
+    const takeCount = activeOrdersOfType('takeaway').length;
+    const delivCount = activeOrdersOfType('delivery').length;
+
+    let body = '';
+    if (ui.hubTab === 'dinein') {
+      const areaTables = DATA.TABLES.filter((t) => t.area === ui.tableArea);
+      const areaBusy = busyTablesCount(ui.tableArea);
+      const nonAcBusy = busyTablesCount('non-ac');
+      const acBusy = busyTablesCount('ac');
+
+      body = `
+        <div class="pos-area-header">
+          <strong>${ui.tableArea === 'non-ac' ? 'Non-AC' : 'AC'}</strong>
+          <span>${areaTables.length} tables · ${areaBusy} busy</span>
+        </div>
+        <div class="pos-table-grid">
+          ${areaTables
+            .map((t) => {
+              const orders = tableOrders(t.no);
+              if (!orders.length) {
+                return `<button type="button" class="pos-table-card free" data-table-tap="${t.no}">
+                  <div>
+                    <div class="pos-table-kicker">TABLE</div>
+                    <div class="pos-table-no">${t.no}</div>
+                  </div>
+                  <div class="pos-table-free-label">+ Free</div>
+                </button>`;
+              }
+              const total = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+              const items = orders.reduce((s, o) => s + orderItemCount(o.items), 0);
+              const oldest = orders.reduce((m, o) => {
+                const c = new Date(o.createdAt || Date.now()).getTime();
+                return c < m ? c : m;
+              }, Infinity);
+              return `<button type="button" class="pos-table-card busy" data-table-tap="${t.no}">
+                <div class="pos-table-top">
+                  <div>
+                    <div class="pos-table-kicker">TABLE</div>
+                    <div class="pos-table-no">${t.no}</div>
+                  </div>
+                  <div class="pos-table-badge">
+                    <strong>${orders.length}</strong>
+                    <span>${orders.length >= DATA.MAX_ORDERS_PER_TABLE ? 'FULL' : 'ORDERS'}</span>
+                  </div>
+                </div>
+                <div class="pos-table-meta">
+                  <strong>${money(total)}</strong>
+                  <span>${items} ${items === 1 ? 'item' : 'items'} · ${formatElapsed(oldest)}</span>
+                </div>
+              </button>`;
+            })
+            .join('')}
+        </div>
+        <div class="pos-area-switch-wrap">
+          <div class="pos-area-switch">
+            <button type="button" class="pos-area-btn ${ui.tableArea === 'non-ac' ? 'active' : ''}" data-area="non-ac">
+              <span>Non-AC</span><span class="pos-area-pill">${nonAcBusy}</span>
+            </button>
+            <button type="button" class="pos-area-btn ${ui.tableArea === 'ac' ? 'active' : ''}" data-area="ac">
+              <span>AC</span><span class="pos-area-pill">${acBusy}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    } else {
+      const isDeliv = ui.hubTab === 'delivery';
+      const list = activeOrdersOfType(ui.hubTab);
+      body = `
+        <div class="pos-page-pad">
+          <p style="margin:0;font-size:12px;color:var(--pos-muted)">
+            Tap an order to see its dishes. Drag the cart left when it is ${isDeliv ? 'delivered' : 'handed over'}.
+          </p>
+          ${
+            list.length
+              ? list
+                  .map((o) => {
+                    const no = orderNoOf(o);
+                    const count = orderItemCount(o.items);
+                    const paid = isOrderPaid(o);
+                    const hasCustomer = Boolean(o.customerPhone || o.customer || o.address);
+                    return `<div class="pos-active-row" data-order-row="${no}">
+                      <div class="pos-active-row-main" data-open-popup="${no}">
+                        <div class="pos-active-row-top">
+                          <span class="pos-active-no">#${no}</span>
+                          <span class="pos-active-summary">${count} ${count === 1 ? 'item' : 'items'} · ${money(o.total)}</span>
+                        </div>
+                        ${
+                          isDeliv
+                            ? hasCustomer
+                              ? `<div class="pos-active-meta">${esc(o.customer || 'Customer')}${o.customerPhone ? ' · ' + esc(DATA.formatPhone(o.customerPhone)) : ''}</div>
+                                 ${o.address ? `<div class="pos-active-meta">${esc(o.address)}</div>` : ''}`
+                              : `<div class="pos-active-meta" style="color:var(--pos-red)">Missing customer details</div>`
+                            : ''
+                        }
+                        <div class="pos-active-meta">${formatClock(o.createdAt)} · ${formatElapsed(o.createdAt)}</div>
+                      </div>
+                      <button type="button" class="pos-paid-chip ${paid ? 'paid' : 'unpaid'}" data-toggle-paid="${no}">${paid ? 'P' : 'NP'}</button>
+                      ${renderSwipeHandle(`complete-${no}`, isDeliv ? 'Delivered' : 'Complete order')}
+                    </div>`;
+                  })
+                  .join('')
+              : `<div class="pos-empty"><strong>No ${isDeliv ? 'deliveries' : 'takeaway orders'} waiting</strong><br>Tap + New order below to start one.</div>`
+          }
+        </div>
+        <div class="pos-footer-bar">
+          <div class="pos-footer-split">
+            <button type="button" class="pos-secondary-btn" id="pos-hub-closed">Closed orders</button>
+            <button type="button" class="pos-primary-btn" id="pos-hub-new">+ New order</button>
+          </div>
+        </div>
+      `;
+    }
+
+    frame.innerHTML = `
+      <header class="pos-hub-tabs">
+        <button type="button" class="pos-hub-home" id="pos-hub-home-btn" aria-label="Home">${ICON.home}</button>
+        <button type="button" class="pos-hub-tab ${ui.hubTab === 'dinein' ? 'active' : ''}" data-hub-tab="dinein">
+          <strong>Dine In</strong><span>${dineBusy} active</span>
+        </button>
+        <button type="button" class="pos-hub-tab ${ui.hubTab === 'takeaway' ? 'active' : ''}" data-hub-tab="takeaway">
+          <strong>Take Away</strong><span>${takeCount} active</span>
+        </button>
+        <button type="button" class="pos-hub-tab ${ui.hubTab === 'delivery' ? 'active' : ''}" data-hub-tab="delivery">
+          <strong>Delivery</strong><span>${delivCount} active</span>
+        </button>
+      </header>
+      ${body}
+    `;
+
+    frame.querySelector('#pos-hub-home-btn').onclick = goHome;
+    frame.querySelectorAll('[data-hub-tab]').forEach((b) => {
+      b.onclick = () => {
+        ui.hubTab = b.dataset.hubTab;
+        render();
+      };
+    });
+
+    if (ui.hubTab === 'dinein') {
+      frame.querySelectorAll('[data-area]').forEach((b) => {
+        b.onclick = () => {
+          ui.tableArea = b.dataset.area;
+          render();
+        };
+      });
+      frame.querySelectorAll('[data-table-tap]').forEach((b) => {
+        b.onclick = () => {
+          const tNo = Number(b.dataset.tableTap);
+          const orders = tableOrders(tNo);
+          if (!orders.length) {
+            navigate('menu', { menuTarget: { kind: 'table', tableNo: tNo } });
+          } else if (orders.length === 1) {
+            navigate('dine', { orderNo: orderNoOf(orders[0]) });
+          } else {
+            navigate('table', { tableNo: tNo });
+          }
+        };
+      });
+    } else {
+      frame.querySelectorAll('[data-open-popup]').forEach((el) => {
+        el.onclick = () => {
+          ui.orderPopupNo = Number(el.dataset.openPopup);
+          render();
+        };
+      });
+      frame.querySelectorAll('[data-toggle-paid]').forEach((b) => {
+        b.onclick = async () => {
+          const o = findOrderByNo(b.dataset.togglePaid);
+          if (!o) return;
+          const next = !isOrderPaid(o);
+          o.paid = next;
+          o.payment = next ? 'Paid' : 'Pending';
+          o.amountPaid = next ? Number(o.total || 0) : 0;
+          await saveState();
+          render();
+        };
+      });
+      const swipeMap = {};
+      activeOrdersOfType(ui.hubTab).forEach((o) => {
+        const no = orderNoOf(o);
+        swipeMap[`complete-${no}`] = async () => {
+          if (!isOrderPaid(o)) {
+            return new Promise((resolve) => {
+              showConfirmModal({
+                title: `Order #${no} is not paid`,
+                body: `Mark it paid when ${ui.hubTab === 'delivery' ? 'delivered' : 'handed over'}. You can reopen it from Closed orders.`,
+                confirmLabel: 'Mark as paid and close',
+                cancelLabel: 'Not yet',
+                onConfirm: async () => {
+                  o.paid = true;
+                  o.payment = 'Paid';
+                  o.amountPaid = Number(o.total || 0);
+                  o.posStatus = 'closed';
+                  o.status = ui.hubTab === 'delivery' ? 'Delivered' : 'Served';
+                  o.closedAt = new Date().toISOString();
+                  await saveState();
+                  render();
+                  resolve(true);
+                },
+              });
+              // If user dismisses via Not yet or backdrop
+              setTimeout(() => resolve(false), 50);
+            });
+          }
+          o.posStatus = 'closed';
+          o.status = ui.hubTab === 'delivery' ? 'Delivered' : 'Served';
+          o.closedAt = new Date().toISOString();
+          await saveState();
+          render();
+          return true;
+        };
+      });
+      bindSwipeHandles(frame, swipeMap);
+
+      frame.querySelector('#pos-hub-closed').onclick = () => navigate('closed');
+      frame.querySelector('#pos-hub-new').onclick = () => {
+        ui.cart = [];
+        ui.cartType = ui.hubTab;
+        ui.cartCustomer = { name: '', phone: '', address: '' };
+        navigate('menu', { menuTarget: { kind: 'cart' } });
+      };
+    }
+  }
+
+  // ---------- Screen 5: Shared Table List ----------
+  function renderSharedTable(frame) {
+    const tNo = ui.tableNo;
+    const orders = tableOrders(tNo);
+    const total = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+    const nextSeat = freeSeat(tNo);
+
+    frame.innerHTML = `
+      <header class="pos-topbar">
+        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <div class="pos-topbar-title">
+          <h2>Table ${tNo}</h2>
+          <p>${tableAreaLabel(tNo)} · ${orders.length} orders · ${money(total)}</p>
+        </div>
+        <button type="button" class="pos-icon-btn" id="pos-home-btn">${ICON.home}</button>
+      </header>
+      <div class="pos-page-pad">
+        ${orders
+          .map((o) => {
+            const no = orderNoOf(o);
+            const seat = Number(o.seat) || 1;
+            const cnt = orderItemCount(o.items);
+            return `<div class="pos-active-row" data-open-dine="${no}" style="cursor:pointer">
+              <div style="min-width:54px;padding:6px 8px;border-radius:12px;background:var(--pos-red-soft);color:var(--pos-red);text-align:center">
+                <div style="font-size:9px;font-weight:700;letter-spacing:.05em">ORDER</div>
+                <div style="font-size:18px;font-weight:800;line-height:1">${seat}</div>
+              </div>
+              <div class="pos-active-row-main">
+                <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(orderLinesSummary(o))}</div>
+                <div class="pos-active-meta">#${no} · ${cnt} ${cnt === 1 ? 'item' : 'items'} · ${formatElapsed(o.createdAt)}</div>
+              </div>
+              <div style="font-size:16px;font-weight:800">${money(o.total)} <span class="pos-chevron">›</span></div>
+            </div>`;
+          })
+          .join('')}
+      </div>
+      ${
+        nextSeat
+          ? `<div class="pos-footer-bar">
+              <button type="button" class="pos-secondary-btn" id="pos-share-add" style="color:var(--pos-red);border-color:#f5b8b8">
+                ${ICON.share}<span>Share table · add Order ${nextSeat}</span>
+              </button>
+            </div>`
+          : `<div class="pos-footer-bar" style="text-align:center;font-size:12px;color:var(--pos-muted)">Table is full (${DATA.MAX_ORDERS_PER_TABLE} orders sharing).</div>`
+      }
+    `;
+
+    frame.querySelector('#pos-back-btn').onclick = goBack;
+    frame.querySelector('#pos-home-btn').onclick = goHome;
+    frame.querySelectorAll('[data-open-dine]').forEach((el) => {
+      el.onclick = () => navigate('dine', { orderNo: Number(el.dataset.openDine) });
+    });
+    const shareBtn = frame.querySelector('#pos-share-add');
+    if (shareBtn) {
+      shareBtn.onclick = () => navigate('menu', { menuTarget: { kind: 'table', tableNo: tNo } });
+    }
+  }
+
+  // ---------- Screen 6: Dine-in Order ----------
+  function renderDineOrder(frame) {
+    const o = findOrderByNo(ui.orderNo);
+    if (!o) {
+      navigate('orders', { hubTab: 'dinein' }, false);
+      return;
+    }
+    const no = orderNoOf(o);
+    const tNo = orderTableNo(o);
+    const seat = Number(o.seat) || 1;
+    const shared = tableOrders(tNo);
+    const nextSeat = freeSeat(tNo);
+    const lines = o.items || [];
+    const total = orderSubtotal(lines);
+    const count = orderItemCount(lines);
+
+    frame.innerHTML = `
+      <header class="pos-topbar">
+        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <div class="pos-topbar-title">
+          <h2>Dine In</h2>
+          <p>${tableAreaLabel(tNo)} · ${formatElapsed(o.createdAt)} · ${formatClock(o.createdAt)}</p>
+        </div>
+        ${shared.length >= 2 ? `<button type="button" class="pos-pill-btn" id="pos-all-orders">All orders</button>` : ''}
+        <button type="button" class="pos-icon-btn" id="pos-home-btn">${ICON.home}</button>
+      </header>
+      <div class="pos-page-pad">
+        ${
+          lines.length
+            ? `<div>
+                <div class="pos-card">
+                  <div class="pos-order-head">
+                    <div>
+                      <h3 style="margin:0;font-size:20px;font-weight:800">Table ${tNo}</h3>
+                      <div style="font-size:12px;color:var(--pos-muted)">Order ${seat} · #${no}</div>
+                    </div>
+                    ${renderSwipeHandle(`checkout-${no}`, `Check out · ${money(total)}`)}
+                  </div>
+                  <p style="margin:8px 0 4px;font-size:11.5px;color:var(--pos-muted)">Drag the cart left to check out and print the bill.</p>
+                  <div>
+                    ${lines
+                      .map((l, idx) => {
+                        const q = lineQty(l);
+                        const mark =
+                          l.diet === 'Veg' ? 'Veg' : l.diet === 'Egg' ? 'Egg' : 'Non-Veg';
+                        return `<div class="pos-dish-line">
+                          <div class="pos-dish-line-left">
+                            <div class="pos-dish-line-title">${DATA.foodMarkSvg(mark)}<span>${esc(lineDisplayName(l))}</span></div>
+                            <div class="pos-dish-line-sub">${esc(lineSubLabel(l))}</div>
+                          </div>
+                          <div class="pos-stepper">
+                            <button type="button" class="pos-step-btn ${q === 1 ? 'bin' : ''}" data-qty-delta="-1" data-line-idx="${idx}">${q === 1 ? ICON.trash : '−'}</button>
+                            <span class="pos-step-val">${q}</span>
+                            <button type="button" class="pos-step-btn plus" data-qty-delta="1" data-line-idx="${idx}">+</button>
+                          </div>
+                          <div class="pos-dish-line-amt">${money(lineTotal(l))}</div>
+                        </div>`;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+                <div class="pos-popcard-below">
+                  <button type="button" class="pos-hanging-cancel" id="pos-dine-cancel">Cancel order</button>
+                </div>
+              </div>`
+            : `<div class="pos-card" style="text-align:center;padding:28px 18px">
+                <h3 style="margin:0 0 4px;font-size:16px">No dishes on this order</h3>
+                <p style="margin:0 0 16px;font-size:12.5px;color:var(--pos-muted)">Add dishes, or cancel the order to free this seat.</p>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <button type="button" class="pos-primary-btn" id="pos-empty-add">Add dishes</button>
+                  <button type="button" class="pos-secondary-btn" id="pos-dine-cancel">Cancel order</button>
+                </div>
+              </div>`
+        }
+      </div>
+      <div class="pos-footer-bar">
+        ${lines.length ? `<button type="button" class="pos-secondary-btn" id="pos-add-more">+ Add more</button>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;color:var(--pos-muted)">Total · ${count} ${count === 1 ? 'item' : 'items'}</span>
+          <strong style="font-size:22px;font-weight:800">${money(total)}</strong>
+        </div>
+        ${
+          nextSeat
+            ? `<button type="button" class="pos-secondary-btn" id="pos-share-add" style="color:var(--pos-red);border-color:#f5b8b8">
+                ${ICON.share}<span>Share table · add Order ${nextSeat}</span>
+              </button>`
+            : ''
+        }
+      </div>
+    `;
+
+    frame.querySelector('#pos-back-btn').onclick = () => {
+      if (shared.length >= 2) navigate('table', { tableNo: tNo }, false);
+      else navigate('orders', { hubTab: 'dinein', tableArea: tableAreaOf(tNo) }, false);
+    };
+    frame.querySelector('#pos-home-btn').onclick = goHome;
+    const allBtn = frame.querySelector('#pos-all-orders');
+    if (allBtn) allBtn.onclick = () => navigate('table', { tableNo: tNo });
+
+    frame.querySelectorAll('[data-qty-delta]').forEach((b) => {
+      b.onclick = async () => {
+        const idx = Number(b.dataset.lineIdx);
+        const delta = Number(b.dataset.qtyDelta);
+        const line = o.items[idx];
+        if (!line) return;
+        const next = Math.min(99, lineQty(line) + delta);
+        if (next <= 0) o.items.splice(idx, 1);
+        else {
+          line.quantity = next;
+          line.qty = next;
+        }
+        recalcOrderTotals(o);
+        await saveState();
+        render();
+      };
+    });
+
+    const addBtn = frame.querySelector('#pos-add-more') || frame.querySelector('#pos-empty-add');
+    if (addBtn) {
+      addBtn.onclick = () => navigate('menu', { menuTarget: { kind: 'order', orderNo: no } });
+    }
+    const shareBtn = frame.querySelector('#pos-share-add');
+    if (shareBtn) {
+      shareBtn.onclick = () => navigate('menu', { menuTarget: { kind: 'table', tableNo: tNo } });
+    }
+    frame.querySelector('#pos-dine-cancel').onclick = () =>
+      confirmCancelOrder(o, () => {
+        const rem = tableOrders(tNo);
+        if (rem.length >= 2) navigate('table', { tableNo: tNo }, false);
+        else if (rem.length === 1) navigate('dine', { orderNo: orderNoOf(rem[0]) }, false);
+        else navigate('orders', { hubTab: 'dinein', tableArea: tableAreaOf(tNo) }, false);
+      });
+
+    if (lines.length) {
+      bindSwipeHandles(frame, {
+        [`checkout-${no}`]: async () => {
+          o.paid = true;
+          o.payment = 'Paid';
+          o.amountPaid = Number(o.total || 0);
+          o.posStatus = 'closed';
+          o.status = 'Served';
+          o.closedAt = new Date().toISOString();
+          await saveState();
+          navigate('bill', { orderNo: no, billFresh: true }, false);
+          return true;
+        },
+      });
+    }
+  }
+
+  // ---------- Screen 7: Menu ----------
+  function renderMenu(frame) {
+    const items = getMenu();
+    const cats = [...new Set([...DATA.CATEGORY_ORDER, ...items.map((m) => m.category).filter(Boolean)])].filter(
+      (c) => items.some((m) => m.category === c)
+    );
+    if (!cats.includes(ui.activeCategory) && cats.length) ui.activeCategory = cats[0];
+
+    let title = 'Menu';
+    let subtitle = '';
+    let headIcon = ICON.takeaway;
+    let showCustomerBtn = false;
+
+    if (ui.menuTarget.kind === 'order') {
+      const o = findOrderByNo(ui.menuTarget.orderNo);
+      const tNo = o ? orderTableNo(o) : 1;
+      title = `Table ${tNo}`;
+      subtitle = `${tableAreaLabel(tNo)} · Order ${o?.seat || 1} · #${orderNoOf(o)}`;
+      headIcon = ICON.dinein;
+    } else if (ui.menuTarget.kind === 'table') {
+      const tNo = ui.menuTarget.tableNo;
+      const seat = freeSeat(tNo) || 1;
+      title = `Table ${tNo}`;
+      subtitle = `${tableAreaLabel(tNo)} · New order${seat > 1 ? ` · Order ${seat}` : ''}`;
+      headIcon = ICON.dinein;
+    } else {
+      const no = nextOrderNumber();
+      if (ui.cartType === 'delivery') {
+        title = 'Delivery';
+        subtitle = `New order #${no}`;
+        headIcon = ICON.delivery;
+        showCustomerBtn = true;
+      } else {
+        title = 'Takeaway';
+        subtitle = `New order #${no}`;
+        headIcon = ICON.takeaway;
+      }
+    }
+
+    const lines = getTargetLines();
+    const cartCount = orderItemCount(lines);
+    const cartTotal = orderSubtotal(lines);
+
+    frame.innerHTML = `
+      <header class="pos-topbar">
+        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <span class="pos-mode-icon" style="width:36px;height:36px;border-radius:10px">${headIcon}</span>
+        <div class="pos-topbar-title">
+          <h2>${esc(title)}</h2>
+          <p>${esc(subtitle)}</p>
+        </div>
+        ${showCustomerBtn ? `<button type="button" class="pos-pill-btn" id="pos-menu-cust">Customer</button>` : ''}
+        <button type="button" class="pos-icon-btn" id="pos-home-btn">${ICON.home}</button>
+      </header>
+      <div class="pos-menu-body">
+        <nav class="pos-cat-rail" id="pos-cat-rail">
+          ${cats
+            .map(
+              (c) => `<button type="button" class="pos-cat-btn ${ui.activeCategory === c ? 'active' : ''}" data-cat="${esc(c)}">
+                ${DATA.categoryIconSvg(c)}
+                <span>${esc(c)}</span>
+              </button>`
+            )
+            .join('')}
+        </nav>
+        <div class="pos-menu-list" id="pos-menu-list">
+          ${cats
+            .map((c) => {
+              const secItems = items.filter((m) => m.category === c);
+              return `<section data-sec-cat="${esc(c)}">
+                <div class="pos-menu-sec-head">
+                  <h3>${esc(c)}</h3>
+                  <span>${secItems.length} ${secItems.length === 1 ? 'item' : 'items'}</span>
+                </div>
+                ${secItems
+                  .map((m) => {
+                    const qty = itemCountInTarget(m.id);
+                    const variants = Array.isArray(m.variants) && m.variants.length ? m.variants : [];
+                    const marks = variants.length
+                      ? [...new Set(variants.map((v) => v.diet))].map((d) => DATA.foodMarkSvg(d)).join('')
+                      : DATA.foodMarkSvg(m.diet || 'Veg');
+                    const allPrices = variants.length
+                      ? variants.flatMap((v) => [v.half, v.full, v.price]).filter((p) => p != null).map(Number)
+                      : [m.prices?.half, m.prices?.full, m.price].filter((p) => p != null).map(Number);
+                    const minPrice = allPrices.length ? Math.min(...allPrices) : 0;
+                    const hasMultiple =
+                      variants.length > 1 ||
+                      (variants[0] && variants[0].half != null && variants[0].full != null) ||
+                      (m.prices && m.prices.half != null && m.prices.full != null);
+
+                    return `<div class="pos-item-card" data-open-dish="${esc(m.id)}">
+                      <div class="pos-item-art">
+                        ${m.image ? `<img src="${esc(m.image)}" alt="">` : DATA.plateArtSvg(m.category)}
+                        ${qty > 0 ? `<span class="pos-item-qty-badge">${qty}</span>` : ''}
+                      </div>
+                      <div class="pos-item-info">
+                        <strong>${esc(m.name)}</strong>
+                        <div class="pos-item-marks">${marks}</div>
+                        <div class="pos-item-price">${hasMultiple ? '<small>from </small>' : ''}${money(minPrice)}</div>
+                      </div>
+                      <button type="button" class="pos-add-circle" aria-label="Add ${esc(m.name)}">+</button>
+                    </div>`;
+                  })
+                  .join('')}
+              </section>`;
+            })
+            .join('')}
+        </div>
+      </div>
+      ${
+        cartCount > 0
+          ? `<div class="pos-cart-bar-wrap">
+              <button type="button" class="pos-cart-bar" id="pos-view-order">
+                <div class="pos-cart-bar-left">
+                  <span class="pos-cart-bar-count">${cartCount}</span>
+                  <div class="pos-cart-bar-totals">
+                    <small>${cartCount} ${cartCount === 1 ? 'item' : 'items'}</small>
+                    <strong>${money(cartTotal)}</strong>
+                  </div>
+                </div>
+                <span class="pos-cart-bar-cta">View order ›</span>
+              </button>
+            </div>`
+          : ''
+      }
+    `;
+
+    frame.querySelector('#pos-back-btn').onclick = goBack;
+    frame.querySelector('#pos-home-btn').onclick = goHome;
+    const custBtn = frame.querySelector('#pos-menu-cust');
+    if (custBtn) custBtn.onclick = () => navigate('customer', { customerMode: { next: null, orderNo: null } });
+
+    const listEl = frame.querySelector('#pos-menu-list');
+    frame.querySelectorAll('[data-cat]').forEach((btn) => {
+      btn.onclick = () => {
+        ui.activeCategory = btn.dataset.cat;
+        frame.querySelectorAll('[data-cat]').forEach((x) => x.classList.toggle('active', x === btn));
+        const sec = listEl.querySelector(`[data-sec-cat="${CSS.escape(btn.dataset.cat)}"]`);
+        if (sec) sec.scrollIntoView({ behavior: 'auto', block: 'start' });
+      };
+    });
+
+    listEl.addEventListener('scroll', () => {
+      const top = listEl.getBoundingClientRect().top + 40;
+      let current = cats[0];
+      listEl.querySelectorAll('[data-sec-cat]').forEach((sec) => {
+        if (sec.getBoundingClientRect().top <= top) current = sec.dataset.secCat;
+      });
+      if (current && current !== ui.activeCategory) {
+        ui.activeCategory = current;
+        frame.querySelectorAll('[data-cat]').forEach((x) => x.classList.toggle('active', x.dataset.cat === current));
+      }
+    });
+
+    frame.querySelectorAll('[data-open-dish]').forEach((card) => {
+      card.onclick = () => {
+        const m = items.find((x) => x.id === card.dataset.openDish);
+        if (!m) return;
+        const variants = Array.isArray(m.variants) && m.variants.length ? m.variants : [{ key: 'regular', label: '', diet: m.diet || 'Veg', price: m.price }];
+        const v0 = variants[0];
+        const defaultSize = v0.half != null ? 'half' : v0.full != null ? 'full' : 'regular';
+        ui.dishModal = { item: m, variantKey: v0.key, size: defaultSize, qty: 1 };
+        render();
+      };
+    });
+
+    const viewBtn = frame.querySelector('#pos-view-order');
+    if (viewBtn) {
+      viewBtn.onclick = () => {
+        if (ui.menuTarget.kind === 'order') {
+          navigate('dine', { orderNo: ui.menuTarget.orderNo }, false);
+        } else {
+          navigate('cart');
+        }
+      };
+    }
+  }
+
+  // ---------- Screen 8: Dish Pop-up ----------
+  function renderDishModal() {
+    if (!ui.dishModal) return '';
+    const { item, variantKey, size, qty } = ui.dishModal;
+    const variants = Array.isArray(item.variants) && item.variants.length ? item.variants : [{ key: 'regular', label: '', diet: item.diet || 'Veg', price: item.price }];
+    const variant = variants.find((v) => v.key === variantKey) || variants[0];
+    const showTypes = variants.length > 1 && !item.hideVariantSelector;
+    const hasHalf = variant.half != null;
+    const hasFull = variant.full != null;
+    const showSizes = hasHalf || hasFull;
+    const activeSize = showSizes ? (size === 'half' && hasHalf ? 'half' : hasFull ? 'full' : 'half') : 'regular';
+    const unitPrice =
+      activeSize === 'half'
+        ? Number(variant.half)
+        : activeSize === 'full'
+        ? Number(variant.full)
+        : Number(variant.price ?? item.price ?? 0);
+
+    const displayTitle =
+      variant.label && !item.hideVariantSelector && !String(item.name || '').toLowerCase().includes(variant.label.toLowerCase())
+        ? `${variant.label} ${item.name}`
+        : item.name;
+    const actionText = ui.menuTarget.kind === 'cart' ? 'Add to order' : 'Add to table';
+
+    return `<div class="pos-modal-overlay sheet" id="pos-dish-overlay">
+      <div class="pos-sheet-card">
+        <div class="pos-dish-hero">
+          <button type="button" class="pos-dish-close" id="pos-dish-close">✕</button>
+          ${item.image ? `<img src="${esc(item.image)}" style="max-height:110px;border-radius:12px" alt="">` : DATA.plateArtSvg(item.category, 'hero')}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${DATA.foodMarkSvg(variant.diet || 'Veg')}
+          <h3 style="margin:0;font-size:18px;font-weight:700">${esc(displayTitle)}</h3>
+        </div>
+        ${
+          showTypes
+            ? `<div class="pos-opt-label">TYPE</div>
+               <div class="pos-pill-row">
+                 ${variants
+                   .map(
+                     (v) => `<button type="button" class="pos-choice-pill ${v.key === variant.key ? 'active' : ''}" data-pick-var="${esc(v.key)}">
+                       ${DATA.foodMarkSvg(v.diet)}<span>${esc(v.label)}</span>
+                     </button>`
+                   )
+                   .join('')}
+               </div>`
+            : ''
+        }
+        ${
+          showSizes
+            ? `<div class="pos-opt-label">SIZE</div>
+               <div class="pos-pill-row">
+                 ${hasHalf ? `<button type="button" class="pos-choice-pill ${activeSize === 'half' ? 'active' : ''}" data-pick-size="half">Half ₹${Number(variant.half)}</button>` : ''}
+                 ${hasFull ? `<button type="button" class="pos-choice-pill ${activeSize === 'full' ? 'active' : ''}" data-pick-size="full">Full ₹${Number(variant.full)}</button>` : ''}
+               </div>`
+            : ''
+        }
+        <div class="pos-qty-row">
+          <span class="pos-opt-label" style="margin:0">QUANTITY</span>
+          <div class="pos-stepper">
+            <button type="button" class="pos-step-btn" id="pos-dish-minus">−</button>
+            <span class="pos-step-val">${qty}</span>
+            <button type="button" class="pos-step-btn plus" id="pos-dish-plus">+</button>
+          </div>
+        </div>
+        <button type="button" class="pos-primary-btn" id="pos-dish-commit">${actionText} · ${money(unitPrice * qty)}</button>
+      </div>
+    </div>`;
+  }
+
+  // ---------- Screen 15: Current Order / Cart ----------
+  function renderCart(frame) {
+    const no = nextOrderNumber();
+    const isDeliv = ui.cartType === 'delivery';
+    const hasCust = Boolean(DATA.phoneKey(ui.cartCustomer.phone).length >= 10 || ui.cartCustomer.name || ui.cartCustomer.address);
+    const total = orderSubtotal(ui.cart);
+    const count = orderItemCount(ui.cart);
+
+    frame.innerHTML = `
+      <header class="pos-topbar">
+        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <div class="pos-topbar-title">
+          <h2>Current order</h2>
+          <p>Order #${no}</p>
+        </div>
+        <span class="pos-pill-btn">${isDeliv ? 'Delivery' : 'Takeaway'}</span>
+      </header>
+      <div class="pos-page-pad">
+        ${
+          isDeliv
+            ? `<div class="pos-card" id="pos-cart-cust" style="cursor:pointer;${hasCust ? '' : 'border:1.5px dashed #f5b8b8'}">
+                ${
+                  hasCust
+                    ? `<div style="display:flex;justify-content:space-between;align-items:center">
+                        <div>
+                          <div style="font-size:10px;font-weight:700;color:var(--pos-red);letter-spacing:.06em">DELIVER TO</div>
+                          <div style="font-size:14.5px;font-weight:700">${esc(ui.cartCustomer.name || DATA.formatPhone(ui.cartCustomer.phone))}</div>
+                          ${ui.cartCustomer.phone ? `<div style="font-size:12px;color:var(--pos-muted)">${esc(DATA.formatPhone(ui.cartCustomer.phone))}</div>` : ''}
+                          ${ui.cartCustomer.address ? `<div style="font-size:12px;color:var(--pos-muted)">${esc(ui.cartCustomer.address)}</div>` : ''}
+                        </div>
+                        <span class="pos-chevron">›</span>
+                      </div>`
+                    : `<div style="display:flex;align-items:center;gap:12px">
+                        <span class="pos-mode-icon" style="border-radius:999px">${ICON.user}</span>
+                        <div style="flex:1">
+                          <strong style="display:block;font-size:14px;color:var(--pos-red)">Add customer details</strong>
+                          <span style="font-size:12px;color:var(--pos-muted)">Phone number for the delivery</span>
+                        </div>
+                        <span class="pos-chevron">›</span>
+                      </div>`
+                }
+              </div>`
+            : ''
+        }
+
+        <div class="pos-card">
+          ${
+            ui.cart.length
+              ? ui.cart
+                  .map((l, idx) => {
+                    const q = lineQty(l);
+                    const mark = l.diet === 'Veg' ? 'Veg' : l.diet === 'Egg' ? 'Egg' : 'Non-Veg';
+                    return `<div class="pos-dish-line">
+                      <div class="pos-dish-line-left">
+                        <div class="pos-dish-line-title">${DATA.foodMarkSvg(mark)}<span>${esc(lineDisplayName(l))}</span></div>
+                        <div class="pos-dish-line-sub">${esc(lineSubLabel(l))}</div>
+                      </div>
+                      <div class="pos-stepper">
+                        <button type="button" class="pos-step-btn ${q === 1 ? 'bin' : ''}" data-cart-delta="-1" data-cart-idx="${idx}">${q === 1 ? ICON.trash : '−'}</button>
+                        <span class="pos-step-val">${q}</span>
+                        <button type="button" class="pos-step-btn plus" data-cart-delta="1" data-cart-idx="${idx}">+</button>
+                      </div>
+                      <div class="pos-dish-line-amt">${money(lineTotal(l))}</div>
+                    </div>`;
+                  })
+                  .join('')
+              : '<div class="pos-empty">Cart is empty. Tap + Add more to pick dishes.</div>'
+          }
+        </div>
+      </div>
+
+      <div class="pos-footer-bar">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;color:var(--pos-muted)">Total · ${count} ${count === 1 ? 'item' : 'items'}</span>
+          <strong style="font-size:22px;font-weight:800">${money(total)}</strong>
+        </div>
+        <div class="pos-footer-split">
+          <button type="button" class="pos-secondary-btn" id="pos-cart-more">+ Add more</button>
+          <button type="button" class="pos-primary-btn" id="pos-cart-checkout" ${ui.cart.length ? '' : 'disabled'}>Checkout ›</button>
+        </div>
+      </div>
+    `;
+
+    frame.querySelector('#pos-back-btn').onclick = goBack;
+    const custBox = frame.querySelector('#pos-cart-cust');
+    if (custBox) custBox.onclick = () => navigate('customer', { customerMode: { next: null, orderNo: null } });
+
+    frame.querySelectorAll('[data-cart-delta]').forEach((b) => {
+      b.onclick = () => {
+        const idx = Number(b.dataset.cartIdx);
+        const delta = Number(b.dataset.cartDelta);
+        const line = ui.cart[idx];
+        if (!line) return;
+        const next = Math.min(99, lineQty(line) + delta);
+        if (next <= 0) ui.cart.splice(idx, 1);
+        else {
+          line.quantity = next;
+          line.qty = next;
+        }
+        render();
+      };
+    });
+
+    frame.querySelector('#pos-cart-more').onclick = () =>
+      navigate('menu', { menuTarget: { kind: 'cart' } });
+
+    frame.querySelector('#pos-cart-checkout').onclick = async () => {
+      if (!ui.cart.length) return;
+      if (isDeliv && DATA.phoneKey(ui.cartCustomer.phone).length < 10) {
+        navigate('customer', { customerMode: { next: 'checkout', orderNo: null } });
+        return;
+      }
+      await commitCartCheckout();
+    };
+  }
+
+  async function commitCartCheckout() {
+    const newOrder = buildOrderObject({
+      typeKey: ui.cartType,
+      items: ui.cart,
+      customer: ui.cartCustomer,
+    });
+    ctx.getState().orders.unshift(newOrder);
+    ui.cart = [];
+    ui.cartCustomer = { name: '', phone: '', address: '' };
+    await saveState();
+    navigate('bill', { orderNo: newOrder.no, billFresh: true }, false);
+  }
+
+  // ---------- Screen 16: Customer Details ----------
+  function renderCustomer(frame) {
+    const editingOrder = ui.customerMode.orderNo ? findOrderByNo(ui.customerMode.orderNo) : null;
+    const isCheckout = ui.customerMode.next === 'checkout';
+    const initial = editingOrder
+      ? {
+          phone: editingOrder.customerPhone || '',
+          name: editingOrder.customer || '',
+          address: editingOrder.address || '',
+        }
+      : { ...ui.cartCustomer };
+
+    const total = orderSubtotal(ui.cart);
+    const no = editingOrder ? orderNoOf(editingOrder) : nextOrderNumber();
+
+    frame.innerHTML = `
+      <header class="pos-topbar">
+        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <div class="pos-topbar-title">
+          <h2>Customer details</h2>
+          <p>Delivery · ${editingOrder ? `Order #${no}` : `New order #${no}`}</p>
+        </div>
+      </header>
+      <form class="pos-page-pad" id="pos-cust-form" autocomplete="off">
+        <div>
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:6px">Phone number</label>
+          <div class="pos-input-box">
+            <span style="color:var(--pos-muted);width:18px;display:grid;place-items:center">${ICON.phone}</span>
+            <input id="pos-cust-phone" type="tel" value="${esc(initial.phone)}" placeholder="10-digit mobile number" autocomplete="off">
+          </div>
+        </div>
+
+        <div id="pos-returning-slot"></div>
+
+        <div>
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:6px">Name <span style="font-weight:400;color:var(--pos-muted)">· optional</span></label>
+          <div class="pos-input-box">
+            <span style="color:var(--pos-muted);width:18px;display:grid;place-items:center">${ICON.user}</span>
+            <input id="pos-cust-name" type="text" value="${esc(initial.name)}" placeholder="Customer name" autocomplete="off">
+          </div>
+        </div>
+
+        <div>
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:6px">Address <span style="font-weight:400;color:var(--pos-muted)">· optional</span></label>
+          <div class="pos-input-box" style="align-items:flex-start;padding-top:12px">
+            <span style="color:var(--pos-muted);width:18px;display:grid;place-items:center">${ICON.pin}</span>
+            <textarea id="pos-cust-address" rows="3" placeholder="House no., street, area, landmark (optional)" autocomplete="off">${esc(initial.address)}</textarea>
+          </div>
+        </div>
+
+        <div id="pos-cust-err" style="color:var(--pos-red);font-size:12.5px;min-height:18px"></div>
+
+        <button type="submit" class="pos-primary-btn">
+          ${isCheckout ? `Save and check out · ${money(total)} ›` : 'Save customer details'}
+        </button>
+      </form>
+    `;
+
+    frame.querySelector('#pos-back-btn').onclick = goBack;
+    const phoneIn = frame.querySelector('#pos-cust-phone');
+    const nameIn = frame.querySelector('#pos-cust-name');
+    const addrIn = frame.querySelector('#pos-cust-address');
+    const retSlot = frame.querySelector('#pos-returning-slot');
+    const errEl = frame.querySelector('#pos-cust-err');
+
+    const updateReturning = () => {
+      if (addrIn.value.trim()) {
+        retSlot.innerHTML = '';
+        return;
+      }
+      const match = returningCustomerFor(phoneIn.value);
+      if (!match) {
+        retSlot.innerHTML = '';
+        return;
+      }
+      retSlot.innerHTML = `<div class="pos-returning-card">
+        <div style="min-width:0">
+          <div style="font-size:10px;font-weight:800;color:var(--pos-red);letter-spacing:.06em">ORDERED BEFORE</div>
+          <div style="font-size:14px;font-weight:700">${esc(match.name || 'Returning customer')}</div>
+          ${match.address ? `<div style="font-size:12px;color:var(--pos-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(match.address)}</div>` : ''}
+        </div>
+        <button type="button" class="pos-primary-btn" id="pos-use-returning" style="width:auto;min-height:38px;padding:0 16px;border-radius:999px;font-size:13px">Use</button>
+      </div>`;
+      retSlot.querySelector('#pos-use-returning').onclick = () => {
+        if (match.name) nameIn.value = match.name;
+        if (match.address) addrIn.value = match.address;
+        retSlot.innerHTML = '';
+      };
+    };
+
+    phoneIn.oninput = updateReturning;
+    addrIn.oninput = updateReturning;
+    updateReturning();
+
+    frame.querySelector('#pos-cust-form').onsubmit = async (e) => {
+      e.preventDefault();
+      if (DATA.phoneKey(phoneIn.value).length < 10) {
+        errEl.textContent = 'Enter a valid 10-digit phone number.';
+        return;
+      }
+      const details = {
+        phone: phoneIn.value.trim(),
+        name: nameIn.value.trim(),
+        address: addrIn.value.trim(),
+      };
+      if (editingOrder) {
+        editingOrder.customerPhone = details.phone;
+        editingOrder.customer = details.name;
+        editingOrder.address = details.address;
+        await saveState();
+        goBack();
+        return;
+      }
+      ui.cartCustomer = details;
+      if (isCheckout) {
+        await commitCartCheckout();
+      } else {
+        goBack();
+      }
+    };
+  }
+
+  // ---------- Screen 17: Bill ----------
+  function renderBill(frame) {
+    const o = findOrderByNo(ui.orderNo);
+    if (!o) {
+      goHome();
+      return;
+    }
+    const no = orderNoOf(o);
+    const tk = orderTypeKey(o);
+    const tNo = orderTableNo(o);
+    const remOnTable = tk === 'dinein' ? tableOrders(tNo).length : 0;
+    const statusText =
+      tk === 'dinein'
+        ? remOnTable === 0
+          ? 'Table is free now'
+          : `${remOnTable} ${remOnTable === 1 ? 'order' : 'orders'} left on Table ${tNo}`
+        : tk === 'delivery'
+        ? 'Added to active delivery orders'
+        : 'Added to active takeaway orders';
+
+    const dt = new Date(o.createdAt || Date.now()).toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+
+    frame.innerHTML = `
+      <header class="pos-topbar">
+        <button type="button" class="pos-icon-btn" id="pos-bill-close">✕</button>
+        <div class="pos-topbar-title">
+          <h2>${tk === 'dinein' ? `Bill · Table ${tNo}` : 'Order placed'}</h2>
+          <p>Bill #${no} · ${orderTypeLabel(o)}</p>
+        </div>
+      </header>
+      <div class="pos-page-pad">
+        ${
+          ui.billFresh
+            ? `<div class="pos-status-banner"><span style="color:var(--pos-green);font-weight:800">✓</span><span>${esc(statusText)}</span></div>`
+            : ''
+        }
+        <div class="pos-receipt-slip">
+          <div class="pos-receipt-brand">
+            <h3>${esc(DATA.RESTAURANT.name)}</h3>
+            <p>${esc(DATA.RESTAURANT.sub)}</p>
+          </div>
+          <div class="pos-receipt-meta">
+            <div>
+              <div style="font-size:14px;font-weight:800">Order #${no}</div>
+              <div style="font-size:11px;color:var(--pos-muted)">${esc(dt)}</div>
+            </div>
+            <span class="pos-receipt-type-pill">${tk === 'dinein' ? `DINE IN · TABLE ${tNo}` : tk.toUpperCase()}</span>
+          </div>
+          ${
+            tk === 'delivery' && (o.customer || o.customerPhone || o.address)
+              ? `<div style="padding:10px 0;border-bottom:1px dashed #d6d3d1;font-size:12.5px">
+                  <div style="font-size:9.5px;font-weight:700;color:var(--pos-muted);letter-spacing:.06em">DELIVER TO</div>
+                  ${o.customer ? `<div style="font-weight:700">${esc(o.customer)}</div>` : ''}
+                  ${o.customerPhone ? `<div>Ph: ${esc(DATA.formatPhone(o.customerPhone))}</div>` : ''}
+                  ${o.address ? `<div style="color:var(--pos-muted)">${esc(o.address)}</div>` : ''}
+                </div>`
+              : ''
+          }
+          <table class="pos-receipt-table">
+            <thead><tr><th>QTY</th><th>ITEM</th><th>AMT</th></tr></thead>
+            <tbody>
+              ${(o.items || [])
+                .map(
+                  (l) => `<tr>
+                    <td>${lineQty(l)}</td>
+                    <td>${esc(lineDisplayName(l))}${l.sizeLabel ? ` (${esc(l.sizeLabel)})` : ''}</td>
+                    <td>${Number(lineTotal(l))}</td>
+                  </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+          <div class="pos-receipt-total">
+            <span style="font-size:14px;font-weight:700;color:var(--pos-muted)">TOTAL</span>
+            <strong>${money(o.total)}</strong>
+          </div>
+          <p style="text-align:center;color:var(--pos-muted);font-size:12px;margin:12px 0 0">${esc(DATA.RESTAURANT.footer)}</p>
+        </div>
+      </div>
+      <div class="pos-footer-bar">
+        <div class="pos-footer-split">
+          <button type="button" class="pos-secondary-btn" id="pos-bill-print">${ICON.print}<span>Print</span></button>
+          <button type="button" class="pos-primary-btn" id="pos-bill-done">${tk === 'dinein' ? '✓ Done' : '+ New order'}</button>
+        </div>
+      </div>
+    `;
+
+    const finishBill = () => {
+      if (tk === 'dinein') {
+        navigate('orders', { hubTab: 'dinein', tableArea: tableAreaOf(tNo) }, false);
+      } else {
+        goHome();
+      }
+    };
+    frame.querySelector('#pos-bill-close').onclick = finishBill;
+    frame.querySelector('#pos-bill-done').onclick = finishBill;
+    frame.querySelector('#pos-bill-print').onclick = () => printThermalBill(o);
+  }
+
+  // ---------- Screen 18: Closed Orders ----------
+  function renderClosedOrders(frame) {
+    const rows = closedTodayOrders();
+    const completed = rows.filter((o) => orderStatusOf(o) === 'closed');
+    const cancelled = rows.filter((o) => orderStatusOf(o) === 'cancelled');
+    const totalSales = completed.reduce((s, o) => s + Number(o.total || 0), 0);
+    const dayStr = new Date().toLocaleDateString('en-IN', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+    });
+
+    frame.innerHTML = `
+      <header class="pos-topbar">
+        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <div class="pos-topbar-title">
+          <h2>Closed orders</h2>
+          <p>${esc(dayStr)} · ${completed.length} orders · ${money(totalSales)}${cancelled.length ? ` · ${cancelled.length} cancelled` : ''}</p>
+        </div>
+      </header>
+      <div class="pos-page-pad">
+        <p style="margin:0;font-size:12px;color:var(--pos-muted)">Closed one by mistake? Tap it and press Resume.</p>
+        ${
+          rows.length
+            ? rows
+                .map((o) => {
+                  const no = orderNoOf(o);
+                  const isCanc = orderStatusOf(o) === 'cancelled';
+                  const tk = orderTypeKey(o);
+                  const cnt = orderItemCount(o.items);
+                  const title =
+                    tk === 'dinein'
+                      ? `Dine In · Table ${orderTableNo(o)}`
+                      : tk === 'delivery'
+                      ? `Delivery${o.customer ? ' · ' + o.customer : ''}`
+                      : 'Takeaway';
+                  return `<div class="pos-closed-row ${isCanc ? 'cancelled' : ''}" data-open-popup="${no}">
+                    <span class="pos-active-no">#${no}</span>
+                    <div style="flex:1;min-width:0">
+                      <div style="font-size:13.5px;font-weight:700">${esc(title)}</div>
+                      <div class="pos-active-meta">${cnt} ${cnt === 1 ? 'item' : 'items'} · ${isCanc ? 'cancelled' : 'closed'} ${formatClock(o.closedAt || o.createdAt)}</div>
+                    </div>
+                    <div class="pos-closed-amt">
+                      ${isCanc ? `CANCELLED<s>${money(o.total)}</s>` : money(o.total)}
+                    </div>
+                  </div>`;
+                })
+                .join('')
+            : '<div class="pos-empty">No closed or cancelled orders today yet.</div>'
+        }
+      </div>
+    `;
+
+    frame.querySelector('#pos-back-btn').onclick = goBack;
+    frame.querySelectorAll('[data-open-popup]').forEach((el) => {
+      el.onclick = () => {
+        ui.orderPopupNo = Number(el.dataset.openPopup);
+        render();
+      };
+    });
+  }
+
+  // ---------- Screen 11 & 14: Order Details Pop-up ----------
+  function renderOrderPopup() {
+    if (!ui.orderPopupNo) return '';
+    const o = findOrderByNo(ui.orderPopupNo);
+    if (!o) return '';
+    const no = orderNoOf(o);
+    const st = orderStatusOf(o);
+    const tk = orderTypeKey(o);
+    const paid = isOrderPaid(o);
+    const count = orderItemCount(o.items);
+
+    return `<div class="pos-modal-overlay" id="pos-order-pop-overlay">
+      <div class="pos-popcard-wrap">
+        <div class="pos-popcard">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <button type="button" class="pos-icon-btn" id="pos-pop-close" style="width:36px;height:36px">${ICON.back}</button>
+              <div>
+                <h3 style="margin:0;font-size:19px;font-weight:800">#${no}</h3>
+                <div style="font-size:11.5px;color:var(--pos-muted)">${esc(orderTypeLabel(o))}${tk === 'dinein' ? ` · Table ${orderTableNo(o)}` : ''}</div>
+              </div>
+            </div>
+            <span class="pos-pill-btn" style="${st === 'cancelled' ? 'background:#e7e5e4;color:#57534e;border-color:#d6d3d1' : paid ? 'background:var(--pos-green-soft);color:var(--pos-green);border-color:#bbf7d0' : ''}">
+              ${st === 'cancelled' ? 'Cancelled' : paid ? 'Paid' : 'Not paid'}
+            </span>
+          </div>
+
+          <div style="font-size:12px;color:var(--pos-muted);margin-bottom:10px">
+            Placed ${formatClock(o.createdAt)} · ${count} ${count === 1 ? 'item' : 'items'}${o.closedAt ? ` · ${st === 'cancelled' ? 'Cancelled' : 'Closed'} ${formatClock(o.closedAt)}` : ''}
+          </div>
+
+          ${
+            tk === 'delivery' && (o.customer || o.customerPhone || o.address)
+              ? `<div style="border:1px solid var(--pos-border);border-radius:14px;padding:10px 12px;margin-bottom:12px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                    <span style="font-size:10px;font-weight:700;color:var(--pos-muted);letter-spacing:.06em">DELIVER TO</span>
+                    ${st === 'active' ? `<button type="button" id="pos-pop-edit-cust" style="border:0;background:transparent;color:var(--pos-red);font-weight:700;font-size:12px;cursor:pointer">Edit</button>` : ''}
+                  </div>
+                  ${o.customer ? `<div style="font-size:14px;font-weight:700">${esc(o.customer)}</div>` : ''}
+                  ${
+                    o.customerPhone
+                      ? `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+                          <span style="font-size:13px">${esc(DATA.formatPhone(o.customerPhone))}</span>
+                          <a href="tel:${esc(DATA.phoneKey(o.customerPhone))}" class="pos-pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px">Call</a>
+                        </div>`
+                      : ''
+                  }
+                  ${o.address ? `<div style="font-size:12px;color:var(--pos-muted);margin-top:4px">${esc(o.address)}</div>` : ''}
+                </div>`
+              : ''
+          }
+
+          <div style="border-top:1px solid var(--pos-border);border-bottom:1px solid var(--pos-border)">
+            ${(o.items || [])
+              .map((l) => {
+                const mark = l.diet === 'Veg' ? 'Veg' : l.diet === 'Egg' ? 'Egg' : 'Non-Veg';
+                return `<div class="pos-dish-line">
+                  <div class="pos-dish-line-left">
+                    <div class="pos-dish-line-title">${DATA.foodMarkSvg(mark)}<span>${esc(lineDisplayName(l))}</span></div>
+                    <div class="pos-dish-line-sub">${lineQty(l)} × ${money(l.price)}${l.sizeLabel ? ` · ${esc(l.sizeLabel)}` : ''}</div>
+                  </div>
+                  <div class="pos-dish-line-amt">${money(lineTotal(l))}</div>
+                </div>`;
+              })
+              .join('')}
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0">
+            <span style="font-size:12px;font-weight:700;color:var(--pos-muted);letter-spacing:.06em">TOTAL</span>
+            <strong style="font-size:22px;font-weight:800">${money(o.total)}</strong>
+          </div>
+
+          <div style="display:flex;gap:8px">
+            <button type="button" class="pos-secondary-btn" id="pos-pop-print">${ICON.print}<span>Print bill</span></button>
+            ${st !== 'active' ? `<button type="button" class="pos-primary-btn" id="pos-pop-resume">Resume</button>` : ''}
+          </div>
+        </div>
+        ${
+          st !== 'cancelled'
+            ? `<div class="pos-popcard-below">
+                <button type="button" class="pos-hanging-cancel" id="pos-pop-cancel">Cancel order</button>
+              </div>`
+            : ''
+        }
+      </div>
+    </div>`;
+  }
+
+  function bindOverlays(root) {
+    const chooserOverlay = root.querySelector('#pos-chooser-overlay');
+    if (chooserOverlay) {
+      chooserOverlay.onclick = (e) => {
+        if (e.target === chooserOverlay) {
+          ui.chooserOpen = false;
+          render();
+        }
+      };
+      chooserOverlay.querySelector('#pos-chooser-close').onclick = () => {
+        ui.chooserOpen = false;
+        render();
+      };
+      chooserOverlay.querySelectorAll('[data-choose]').forEach((b) => {
+        b.onclick = () => {
+          ui.chooserOpen = false;
+          const choice = b.dataset.choose;
+          if (choice === 'dinein') {
+            navigate('orders', { hubTab: 'dinein' });
+          } else {
+            ui.cart = [];
+            ui.cartType = choice;
+            ui.cartCustomer = { name: '', phone: '', address: '' };
+            navigate('menu', { menuTarget: { kind: 'cart' } });
+          }
+        };
+      });
+    }
+
+    const dishOverlay = root.querySelector('#pos-dish-overlay');
+    if (dishOverlay && ui.dishModal) {
+      dishOverlay.onclick = (e) => {
+        if (e.target === dishOverlay) {
+          ui.dishModal = null;
+          render();
+        }
+      };
+      dishOverlay.querySelector('#pos-dish-close').onclick = () => {
+        ui.dishModal = null;
+        render();
+      };
+      dishOverlay.querySelectorAll('[data-pick-var]').forEach((b) => {
+        b.onclick = () => {
+          ui.dishModal.variantKey = b.dataset.pickVar;
+          render();
+        };
+      });
+      dishOverlay.querySelectorAll('[data-pick-size]').forEach((b) => {
+        b.onclick = () => {
+          ui.dishModal.size = b.dataset.pickSize;
+          render();
+        };
+      });
+      dishOverlay.querySelector('#pos-dish-minus').onclick = () => {
+        ui.dishModal.qty = Math.max(1, ui.dishModal.qty - 1);
+        render();
+      };
+      dishOverlay.querySelector('#pos-dish-plus').onclick = () => {
+        ui.dishModal.qty = Math.min(99, ui.dishModal.qty + 1);
+        render();
+      };
+      dishOverlay.querySelector('#pos-dish-commit').onclick = async () => {
+        const { item, variantKey, size, qty } = ui.dishModal;
+        const variants = Array.isArray(item.variants) && item.variants.length ? item.variants : [{ key: 'regular', label: '', diet: item.diet || 'Veg', price: item.price }];
+        const variant = variants.find((v) => v.key === variantKey) || variants[0];
+        const hasHalf = variant.half != null;
+        const hasFull = variant.full != null;
+        const activeSize = hasHalf || hasFull ? (size === 'half' && hasHalf ? 'half' : hasFull ? 'full' : 'half') : 'regular';
+        const price =
+          activeSize === 'half'
+            ? Number(variant.half)
+            : activeSize === 'full'
+            ? Number(variant.full)
+            : Number(variant.price ?? item.price ?? 0);
+
+        const billName =
+          variant.label && !item.hideVariantSelector && !String(item.name || '').toLowerCase().includes(variant.label.toLowerCase())
+            ? `${variant.label} ${item.name}`
+            : item.name;
+        const line = {
+          menuItemId: item.id,
+          name: item.name,
+          billName,
+          variant: variant.key,
+          variantLabel: variant.label || '',
+          diet: variant.diet || 'Veg',
+          size: activeSize,
+          sizeLabel: activeSize === 'half' ? 'Half' : activeSize === 'full' ? 'Full' : '',
+          price,
+          quantity: qty,
+          qty,
+          taxExempt: Boolean(item.taxExempt),
+        };
+
+        ui.dishModal = null;
+
+        if (ui.menuTarget.kind === 'cart') {
+          mergeCartLine(ui.cart, line);
+          navigate('cart', {}, false);
+        } else if (ui.menuTarget.kind === 'order') {
+          const o = findOrderByNo(ui.menuTarget.orderNo);
+          if (o) {
+            mergeCartLine(o.items, line);
+            recalcOrderTotals(o);
+            await saveState();
+            navigate('dine', { orderNo: orderNoOf(o) }, false);
+          }
+        } else if (ui.menuTarget.kind === 'table') {
+          const tNo = ui.menuTarget.tableNo;
+          const seat = freeSeat(tNo);
+          if (!seat) {
+            ctx.toast(`Table ${tNo} is already full (4 orders).`);
+            render();
+            return;
+          }
+          const newOrder = buildOrderObject({
+            typeKey: 'dinein',
+            tableNo: tNo,
+            seat,
+            items: [line],
+          });
+          ctx.getState().orders.unshift(newOrder);
+          await saveState();
+          navigate('dine', { orderNo: newOrder.no }, false);
+        }
+      };
+    }
+
+    const popOverlay = root.querySelector('#pos-order-pop-overlay');
+    if (popOverlay) {
+      const o = findOrderByNo(ui.orderPopupNo);
+      popOverlay.onclick = (e) => {
+        if (e.target === popOverlay) {
+          ui.orderPopupNo = null;
+          render();
+        }
+      };
+      popOverlay.querySelector('#pos-pop-close').onclick = () => {
+        ui.orderPopupNo = null;
+        render();
+      };
+      popOverlay.querySelector('#pos-pop-print').onclick = () => {
+        if (o) printThermalBill(o);
+      };
+      const editCust = popOverlay.querySelector('#pos-pop-edit-cust');
+      if (editCust && o) {
+        editCust.onclick = () => {
+          ui.orderPopupNo = null;
+          navigate('customer', { customerMode: { next: null, orderNo: orderNoOf(o) } });
+        };
+      }
+      const resumeBtn = popOverlay.querySelector('#pos-pop-resume');
+      if (resumeBtn && o) {
+        resumeBtn.onclick = async () => {
+          const tk = orderTypeKey(o);
+          if (tk === 'dinein') {
+            const tNo = orderTableNo(o);
+            const activeOnTable = tableOrders(tNo);
+            const oldSeat = Number(o.seat) || 1;
+            const seatBusy = activeOnTable.some((x) => (Number(x.seat) || 1) === oldSeat);
+            const targetSeat = seatBusy ? freeSeat(tNo) : oldSeat;
+            if (!targetSeat) {
+              ctx.toast(`Table ${tNo} is full (${DATA.MAX_ORDERS_PER_TABLE} active orders).`);
+              return;
+            }
+            o.seat = targetSeat;
+          }
+          o.posStatus = 'active';
+          o.status = 'Received';
+          o.closedAt = null;
+          await saveState();
+          ui.orderPopupNo = null;
+          if (tk === 'dinein') {
+            navigate('dine', { orderNo: orderNoOf(o) });
+          } else {
+            navigate('orders', { hubTab: tk });
+          }
+        };
+      }
+      const cancelBtn = popOverlay.querySelector('#pos-pop-cancel');
+      if (cancelBtn && o) {
+        cancelBtn.onclick = () => confirmCancelOrder(o);
+      }
+    }
+  }
+
+  function render() {
+    if (!ctx) return;
+    document.body.classList.add('pos-active');
+    const app = ctx.app;
+    app.innerHTML = `<div class="pos-shell"><div class="pos-frame" id="pos-frame"></div>${renderChooserModal()}${renderDishModal()}${renderOrderPopup()}</div>`;
+    const frame = app.querySelector('#pos-frame');
+
+    if (ui.route === 'home') renderHome(frame);
+    else if (ui.route === 'orders') renderOrdersHub(frame);
+    else if (ui.route === 'table') renderSharedTable(frame);
+    else if (ui.route === 'dine') renderDineOrder(frame);
+    else if (ui.route === 'menu') renderMenu(frame);
+    else if (ui.route === 'cart') renderCart(frame);
+    else if (ui.route === 'customer') renderCustomer(frame);
+    else if (ui.route === 'bill') renderBill(frame);
+    else if (ui.route === 'closed') renderClosedOrders(frame);
+    else renderHome(frame);
+
+    bindOverlays(app);
+  }
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !ui.homeMenuOpen) return;
+    ui.homeMenuOpen = false;
+    render();
+    document.querySelector('#pos-home-menu-btn')?.focus();
+  });
+
+  window.AlFarooqPOS = {
+    mount(adapter) {
+      ctx = adapter;
+      ui.route = 'home';
+      ui.history = [];
+      ui.homeMenuOpen = false;
+      ui.chooserOpen = false;
+      ui.orderPopupNo = null;
+      ui.dishModal = null;
+      if (!clockTimer) {
+        clockTimer = setInterval(() => {
+          if (ctx && ctx.isPosActive() && ['orders', 'table', 'dine'].includes(ui.route)) {
+            render();
+          }
+        }, 60000);
+      }
+      render();
+    },
+    render,
+    unmount() {
+      document.body.classList.remove('pos-active');
+    },
+  };
+})();

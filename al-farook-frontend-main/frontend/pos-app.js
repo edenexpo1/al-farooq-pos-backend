@@ -622,7 +622,7 @@
             <p>${esc(DATA.RESTAURANT.tagline)} · ${esc(todayStr)}</p>
           </div>
         </div>
-        <button type="button" class="pos-icon-btn" id="pos-home-menu-btn" aria-label="Menu">${ICON.menu}</button>
+        <button type="button" class="pos-icon-btn" id="pos-home-menu-btn" aria-label="Menu" aria-haspopup="menu" aria-expanded="${ui.homeMenuOpen}">${ICON.menu}</button>
         ${
           ui.homeMenuOpen
             ? `<div class="pos-menu-backdrop" id="pos-menu-backdrop"></div>
@@ -2138,6 +2138,13 @@
 
     bindOverlays(app);
   }
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !ui.homeMenuOpen) return;
+    ui.homeMenuOpen = false;
+    render();
+    document.querySelector('#pos-home-menu-btn')?.focus();
+  });
 
   window.AlFarooqPOS = {
     mount(adapter) {

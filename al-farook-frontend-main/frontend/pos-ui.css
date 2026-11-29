@@ -459,6 +459,37 @@ body.pos-active textarea {
   cursor: pointer;
 }
 
+/* Keep the full Home dashboard visible on phone screens without scrolling. */
+@media (max-width: 599px) {
+  .pos-frame.home-frame {
+    padding: 12px 14px 16px;
+  }
+  .pos-home-head {
+    margin-bottom: 12px;
+  }
+  .pos-home-stack {
+    gap: 8px;
+  }
+  .pos-home-stack .pos-mode-card {
+    min-height: 62px;
+    padding: 8px 12px;
+  }
+  .pos-home-stack .pos-mode-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .pos-new-order-btn {
+    min-height: 104px;
+    padding: 12px 14px;
+    gap: 4px;
+  }
+  .pos-new-order-plus {
+    width: 34px;
+    height: 34px;
+    font-size: 23px;
+  }
+}
+
 /* Subpage Header */
 .pos-topbar {
   background: var(--pos-card);

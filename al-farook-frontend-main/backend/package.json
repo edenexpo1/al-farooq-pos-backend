@@ -1,0 +1,23 @@
+{
+  "name": "al-farook-restaurant-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Admin API for Al-Farook restaurant billing and operations",
+  "main": "server-v2.js",
+  "scripts": {
+    "start": "node server-v2.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^7.9.0",
+    "qrcode": "^1.5.4"
+  }
+}

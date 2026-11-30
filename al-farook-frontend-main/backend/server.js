@@ -1,2 +1,0 @@
-require('./server-v2');
-

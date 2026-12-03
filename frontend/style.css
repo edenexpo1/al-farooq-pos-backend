@@ -129,18 +129,18 @@ table { width: 100%; border-collapse: separate; border-spacing: 0; white-space: 
 th { padding: 11px 12px; background: var(--table-head); color: var(--muted); text-align: left; font-size: 9px; font-weight: 750; letter-spacing: .7px; }
 th:first-child { border-top-left-radius: 8px; }
 th:last-child { border-top-right-radius: 8px; }
-td { padding: 12px; border-bottom: 1px solid var(--line-soft); color: var(--muted); font-size: 10px; vertical-align: middle; }
+td { padding: 14px 12px; border-bottom: 1px solid var(--line-soft); color: var(--muted); font-size: 10px; vertical-align: middle; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover td { background: color-mix(in srgb, var(--surface-soft) 58%, transparent); }
 td b, td code { color: var(--ink); font-weight: 700; }
 td code { font-size: 9px; }
-.badge { display: inline-flex; min-height: 22px; align-items: center; justify-content: center; padding: 3px 9px; border: 1px solid color-mix(in srgb, var(--success) 15%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--success) 10%, var(--surface)); color: var(--success); font-size: 9px; font-weight: 750; line-height: 1.2; }
-.badge.pending, .badge.low { border-color: color-mix(in srgb, var(--warning) 18%, transparent); background: color-mix(in srgb, var(--warning) 10%, var(--surface)); color: var(--warning); }
-.badge.ready { border-color: color-mix(in srgb, #5573a3 18%, transparent); background: color-mix(in srgb, #5573a3 10%, var(--surface)); color: #5573a3; }
-.actions { display: flex; flex-wrap: wrap; gap: 5px; }
-.actions button { min-height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); color: var(--g); font-size: 9px; font-weight: 750; }
+.badge { display: inline-flex; min-height: 24px; align-items: center; justify-content: center; padding: 4px 11px; border: 1.5px solid var(--success); border-radius: 999px; background: transparent; color: var(--success); font-size: 9px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.badge.pending, .badge.low { border-color: var(--warning); background: transparent; color: var(--warning); }
+.badge.ready { border-color: #5573a3; background: transparent; color: #5573a3; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.actions button { min-height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); color: var(--g); font-size: 9px; font-weight: 750; white-space: nowrap; }
 .actions button:hover { border-color: color-mix(in srgb, var(--g) 35%, var(--line)); }
-.actions .del { border-color: transparent; background: color-mix(in srgb, var(--danger) 9%, var(--surface)); color: var(--danger); }
+.actions .del { border-color: var(--danger); background: transparent; color: var(--danger); font-weight: 800; }
 .empty { padding: 34px 18px; color: var(--muted); text-align: center; font-size: 11px; }
 
 /* Restaurant organization cards and platform panels */

@@ -1990,3 +1990,58 @@ body.pos-active textarea {
     opacity: 1;
   }
 }
+
+/* ============================================================
+   FINAL DARK MODE FIXES — Hardcoded colors without overrides
+   ============================================================ */
+
+/* Item price — was hardcoded #44403c (dark text invisible on dark bg) */
+[data-theme="dark"] .pos-item-price { color: var(--pos-ink); }
+[data-theme="dark"] .pos-item-price small { color: var(--pos-muted); }
+
+/* Table cards — hardcoded white/off-white backgrounds */
+[data-theme="dark"] .pos-table-card.free { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.12); }
+[data-theme="dark"] .pos-table-card.busy { background: var(--pos-card); border-color: var(--pos-red); }
+
+/* Area pill inside tab bar — hardcoded #f3f1ee background */
+[data-theme="dark"] .pos-area-pill { background: rgba(255,255,255,0.1); color: var(--pos-ink); }
+[data-theme="dark"] .pos-area-btn.active .pos-area-pill { background: rgba(255,255,255,0.18); color: var(--pos-red); }
+
+/* Item artwork placeholder — hardcoded #faf9f7 */
+[data-theme="dark"] .pos-item-art { background: rgba(255,255,255,0.06); }
+
+/* Dish detail popup — hardcoded white/off-white */
+[data-theme="dark"] .pos-dish-hero { background: rgba(255,255,255,0.04); }
+[data-theme="dark"] .pos-dish-close { background: rgba(255,255,255,0.12); color: var(--pos-ink); }
+
+/* Unpaid chip — was white background, text invisible */
+[data-theme="dark"] .pos-paid-chip.unpaid { background: rgba(230,57,70,0.15); border-color: rgba(230,57,70,0.35); color: var(--pos-red); }
+
+/* Cancelled closed-order row */
+[data-theme="dark"] .pos-closed-row.cancelled { background: rgba(255,255,255,0.03); opacity: 0.65; }
+[data-theme="dark"] .pos-closed-row.cancelled .pos-closed-amt { background: rgba(255,255,255,0.08); color: var(--pos-muted); }
+
+/* Receipt slip dashed dividers */
+[data-theme="dark"] .pos-receipt-brand { border-bottom-color: var(--pos-border); }
+[data-theme="dark"] .pos-receipt-meta { border-bottom-color: var(--pos-border); }
+[data-theme="dark"] .pos-receipt-total { border-top-color: var(--pos-border); border-bottom-color: var(--pos-border); }
+
+/* Hub tab background — hardcoded #f5f4f2 */
+[data-theme="dark"] .pos-hub-tab:not(.active) { background: #1e1e1e; color: var(--pos-muted); }
+[data-theme="dark"] .pos-hub-tab:not(.active) span { color: var(--pos-muted); }
+
+/* Category rail text — hardcoded #57534e */
+[data-theme="dark"] .pos-cat-btn:not(.active) { color: var(--pos-muted); }
+
+/* Mode card and info text */
+[data-theme="dark"] .pos-mode-info strong { color: var(--pos-ink); }
+[data-theme="dark"] .pos-mode-info span { color: var(--pos-muted); }
+[data-theme="dark"] .pos-mode-count.zero { color: #666; }
+
+/* Table card text */
+[data-theme="dark"] .pos-item-info strong { color: var(--pos-ink); }
+
+/* POS page and frame backgrounds */
+[data-theme="dark"] .pos-shell { background: var(--pos-bg); }
+[data-theme="dark"] .pos-frame { background: var(--pos-bg); }
+[data-theme="dark"] .pos-page-pad { background: var(--pos-bg); }

@@ -949,3 +949,52 @@ tbody tr:hover td { background: color-mix(in srgb, var(--g) 4%, var(--surface));
 [data-theme="dark"] .warning { color: var(--warning); }
 [data-theme="dark"] code { background: rgba(255, 255, 255, 0.05); color: var(--g); border-color: var(--line); }
 [data-theme="dark"] pre { background: rgba(255, 255, 255, 0.05); color: var(--ink); border-color: var(--line); }
+
+/* ============================================================
+   FINAL ADMIN DARK MODE — Container background fixes
+   ============================================================ */
+
+/* Any container that uses hardcoded white must become dark */
+[data-theme="dark"] .help-grid > div { background: rgba(255,255,255,0.03); border-color: var(--line); }
+[data-theme="dark"] .feature-toggle { background: rgba(255,255,255,0.02); border-color: var(--line); color: var(--ink); }
+[data-theme="dark"] .feature-toggle small { color: var(--muted); }
+[data-theme="dark"] .branch { background: rgba(255,255,255,0.03); border-color: var(--line); color: var(--ink); }
+[data-theme="dark"] .branch small { color: var(--muted); }
+[data-theme="dark"] .reservation-row { background: rgba(255,255,255,0.03); border-color: var(--line); }
+[data-theme="dark"] .table-card { background: var(--surface); border-color: var(--line); }
+[data-theme="dark"] .area-add-table-form { background: var(--surface); border-color: var(--line); }
+[data-theme="dark"] .menu-channel-choices { background: rgba(255,255,255,0.03); border-color: var(--line); }
+[data-theme="dark"] .pos-paid-toggle { background: rgba(230,57,70,0.12); border-color: rgba(230,57,70,0.4); color: var(--ink); }
+[data-theme="dark"] .kitchen-note { background: rgba(255,255,255,0.05); color: var(--muted); }
+[data-theme="dark"] .kitchen-ticket { background: var(--surface); border-color: var(--line); }
+[data-theme="dark"] .recent-row b { color: var(--ink); }
+[data-theme="dark"] .recent-row small { color: var(--muted); }
+[data-theme="dark"] .form-section { border-color: var(--line); }
+[data-theme="dark"] .form-section h3 { color: var(--muted); }
+[data-theme="dark"] .panel b, [data-theme="dark"] .panel strong { color: var(--ink); }
+[data-theme="dark"] .panel small { color: var(--muted); }
+[data-theme="dark"] .area-head h2 { color: var(--ink); }
+[data-theme="dark"] .area-head p { color: var(--muted); }
+[data-theme="dark"] .table-icon { background: rgba(255,255,255,0.05); }
+[data-theme="dark"] .table-card h3 { color: var(--ink); }
+[data-theme="dark"] .table-card p { color: var(--muted); }
+[data-theme="dark"] .pos-service-bar { background: rgba(255,255,255,0.02); border-color: var(--line); color: var(--ink); }
+[data-theme="dark"] .pos-menu-tile { color: var(--ink); }
+[data-theme="dark"] .pos-menu-tile b { color: var(--ink); }
+[data-theme="dark"] .bill-line { color: var(--ink); border-color: var(--line-soft); }
+[data-theme="dark"] .bill-line b { color: var(--ink); }
+[data-theme="dark"] .bill-total { color: var(--ink); border-color: var(--line); }
+[data-theme="dark"] .bill-breakdown { color: var(--muted); }
+[data-theme="dark"] .bill-breakdown b { color: var(--ink); }
+[data-theme="dark"] .bill-breakdown strong { color: var(--ink); border-color: var(--line); }
+[data-theme="dark"] .pos-category-list button { color: var(--muted); background: rgba(255,255,255,0.03); border-color: var(--line); }
+[data-theme="dark"] .pos-category-list button.active { color: var(--g); background: rgba(230,57,70,0.12); border-color: var(--g); }
+[data-theme="dark"] .pos-payment-methods button { color: var(--ink); background: rgba(255,255,255,0.05); border-color: var(--line); }
+[data-theme="dark"] .bill-quantity button { background: rgba(255,255,255,0.08); color: var(--ink); border-color: var(--line); }
+[data-theme="dark"] .pos-cart-heading { border-color: var(--line); }
+[data-theme="dark"] .pos-cart-heading h3 { color: var(--ink); }
+[data-theme="dark"] .pos-menu-panel { background: var(--surface); border-color: var(--line); }
+[data-theme="dark"] .pos-cart-panel { background: var(--surface); border-color: var(--line); }
+[data-theme="dark"] .pos-favorites { background: rgba(255,255,255,0.02); border-color: var(--line); }
+[data-theme="dark"] .pos-item-code { background: rgba(255,255,255,0.05); color: var(--g); border-color: var(--line); }
+[data-theme="dark"] .quick-items .btn { color: var(--ink); background: rgba(255,255,255,0.05); border-color: var(--line); }

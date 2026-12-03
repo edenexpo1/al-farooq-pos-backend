@@ -742,3 +742,180 @@ body:has(.modal-bg.pos-modal-bg){overflow:hidden;overscroll-behavior:none}
   .btn:active{transform:translateY(0);background:color-mix(in srgb,var(--g) 95%,#000)}
   .side nav button:active{background:color-mix(in srgb,var(--g) 15%,var(--surface))}
 }
+
+/* ============================================================
+   COMPREHENSIVE VISUAL OVERHAUL — Al-Farooq POS
+   ============================================================ */
+
+/* Better CSS variable enhancements */
+:root {
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --transition-fast: 120ms ease;
+  --transition-normal: 200ms ease;
+  --shadow-sm: 0 1px 3px rgba(32,33,36,.06), 0 1px 2px rgba(32,33,36,.04);
+  --shadow-card: 0 4px 16px rgba(32,33,36,.08), 0 1px 4px rgba(32,33,36,.04);
+  --shadow-hover: 0 8px 24px rgba(32,33,36,.12), 0 2px 8px rgba(32,33,36,.06);
+  --shadow-modal: 0 24px 80px rgba(0,0,0,.2), 0 8px 32px rgba(0,0,0,.12);
+}
+:root[data-theme="dark"] {
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.2);
+  --shadow-card: 0 4px 16px rgba(0,0,0,.3);
+  --shadow-hover: 0 8px 24px rgba(0,0,0,.4);
+  --shadow-modal: 0 24px 80px rgba(0,0,0,.6);
+}
+
+/* Login page polish */
+.login-card { box-shadow: var(--shadow-modal); }
+.login h1 { background: linear-gradient(135deg, var(--ink) 0%, color-mix(in srgb, var(--ink) 70%, var(--g)) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+:root[data-theme="dark"] .login h1 { background: linear-gradient(135deg, #fff 0%, #f5c6ca 100%); -webkit-background-clip: text; background-clip: text; }
+
+/* Primary button — more vivid and polished */
+.primary {
+  background: linear-gradient(135deg, var(--g) 0%, var(--deep) 100%);
+  color: #fff;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--g) 32%, transparent);
+  border: 0;
+}
+.primary:hover {
+  background: linear-gradient(135deg, var(--deep) 0%, var(--g) 100%);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--g) 42%, transparent);
+}
+
+/* Soft button refinement */
+.soft {
+  background: color-mix(in srgb, var(--g) 7%, var(--surface));
+  border-color: color-mix(in srgb, var(--g) 20%, var(--line));
+}
+.soft:hover { background: color-mix(in srgb, var(--g) 13%, var(--surface)); border-color: var(--g); }
+
+/* Metric cards with subtle gradient */
+.metric {
+  background: linear-gradient(145deg, var(--surface) 0%, color-mix(in srgb, var(--surface-soft) 50%, var(--surface)) 100%);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+.metric:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.metric:before { background: linear-gradient(to bottom, var(--g), var(--deep)); opacity: .85; border-radius: 0 0 2px 2px; }
+.metric strong { letter-spacing: -.6px; }
+
+/* Panels with better depth */
+.panel {
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--transition-normal);
+}
+
+/* Navigation sidebar refinements */
+.side { background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--surface-soft) 30%, var(--surface)) 100%); }
+.side nav button { transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast); }
+.side nav button.active { background: linear-gradient(135deg, color-mix(in srgb, var(--g) 15%, var(--surface)), color-mix(in srgb, var(--g) 8%, var(--surface))); }
+.avatar { background: linear-gradient(135deg, var(--surface-soft), color-mix(in srgb, var(--g) 8%, var(--surface))); }
+
+/* Top bar with glass effect */
+.top { background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px); }
+
+/* Better table row interaction */
+tbody tr { transition: background var(--transition-fast); }
+tbody tr:hover td { background: color-mix(in srgb, var(--g) 4%, var(--surface)); }
+
+/* Badge polish */
+.badge { font-weight: 750; letter-spacing: .3px; }
+
+/* Modal improvements */
+.modal { box-shadow: var(--shadow-modal); }
+.modal-head h2 { background: linear-gradient(135deg, var(--ink), color-mix(in srgb, var(--ink) 80%, var(--g))); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+:root[data-theme="dark"] .modal-head h2 { background: linear-gradient(135deg, #fff, #f5c6ca); -webkit-background-clip: text; background-clip: text; }
+
+/* POS service tabs — prominent and clear */
+.pos-service-tabs {
+  background: color-mix(in srgb, var(--line) 40%, var(--surface));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.06);
+}
+.pos-service-tabs button {
+  font-weight: 700;
+  letter-spacing: .2px;
+  transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.pos-service-tabs button.active {
+  background: linear-gradient(135deg, var(--g), var(--deep));
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--g) 35%, transparent);
+}
+.pos-service-tabs button:not(.active):hover { background: color-mix(in srgb, var(--surface) 90%, var(--g)); }
+
+/* POS menu tiles — richer styling */
+.pos-menu-tile {
+  background: linear-gradient(145deg, var(--surface-soft) 0%, var(--surface) 100%);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+.pos-menu-tile:hover { box-shadow: var(--shadow-hover); }
+
+/* POS payment method buttons */
+.pos-payment-methods button {
+  font-weight: 700;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.pos-payment-methods button.active {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--g) 18%, var(--surface)), color-mix(in srgb, var(--g) 8%, var(--surface)));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--g) 20%, transparent);
+}
+
+/* Category list buttons */
+.pos-category-list button { transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast); }
+.pos-category-list button.active { background: linear-gradient(135deg, color-mix(in srgb, var(--g) 16%, var(--surface)), color-mix(in srgb, var(--g) 8%, var(--surface))); }
+
+/* Page header with serif elegance */
+.page-head h1 { letter-spacing: -.4px; }
+
+/* Bill line improvements */
+.bill-line { transition: background var(--transition-fast); }
+.bill-line:hover { background: color-mix(in srgb, var(--surface-soft) 60%, transparent); border-radius: 6px; }
+
+/* Dark mode extra contrast boosts */
+:root[data-theme="dark"] {
+  --g: #e63946;
+  --deep: #ff6b77;
+}
+:root[data-theme="dark"] .metric strong { color: #f8f8f8; }
+:root[data-theme="dark"] .panel h2 { color: #f0f0f0; }
+:root[data-theme="dark"] th { color: #c8c8c8; background: #1f1f1f; }
+:root[data-theme="dark"] td { color: #c0c0c0; }
+:root[data-theme="dark"] td b, :root[data-theme="dark"] td code { color: #f0f0f0; }
+:root[data-theme="dark"] .nav-title { color: #b0b0b0; }
+:root[data-theme="dark"] .branch small { color: #9898a8; }
+:root[data-theme="dark"] .pos-service-tabs { background: color-mix(in srgb, var(--line) 60%, var(--surface)); }
+:root[data-theme="dark"] .pos-menu-tile { background: linear-gradient(145deg, #1e1e1e 0%, #1a1a1a 100%); }
+:root[data-theme="dark"] .pos-category-list button { color: #c0c0c0; }
+
+/* Smooth overall transitions */
+.btn, .field input, .field select, .modal, .panel, .metric, .side nav button { transition-property: background, border-color, color, transform, box-shadow; transition-duration: 150ms; transition-timing-function: ease; }
+
+/* Toast notification — better appearance */
+.toast { background: color-mix(in srgb, var(--surface) 97%, var(--g)); border: 1px solid color-mix(in srgb, var(--g) 20%, var(--line)); box-shadow: var(--shadow-hover); font-weight: 500; letter-spacing: .1px; }
+
+/* Action buttons in tables */
+.actions button { transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast); }
+.actions button:hover { background: color-mix(in srgb, var(--g) 8%, var(--surface)); }
+
+/* Org cards polish */
+.org-card { box-shadow: var(--shadow-card); transition: transform var(--transition-normal), box-shadow var(--transition-normal); }
+.org-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+
+/* Feature toggles */
+.feature-toggle { transition: background var(--transition-fast), border-color var(--transition-fast); }
+.feature-toggle:has(input:checked) { border-color: color-mix(in srgb, var(--success) 40%, var(--line)); background: color-mix(in srgb, var(--success) 5%, var(--surface)); }
+
+/* Profile section */
+.profile button { transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast); }
+
+/* Input focus rings — consistent and vivid */
+.field input:focus, .field select:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 18%, transparent), 0 1px 3px rgba(0,0,0,.06); }
+
+/* Scroll bars — thin and styled */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 40%, transparent); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--muted) 60%, transparent); }

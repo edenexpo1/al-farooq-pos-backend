@@ -1144,34 +1144,62 @@ body.pos-active textarea {
 }
 
 .pos-chooser-opt {
-  min-height: 118px;
-  border-radius: 16px;
-  border: 1.5px solid #f5b8b8;
-  background: #fff;
-  padding: 12px 8px;
+  min-height: 128px;
+  border-radius: 18px;
+  border: 2px solid #f5b8b8;
+  background: linear-gradient(145deg, #fff 0%, #fff7f7 100%);
+  padding: 16px 10px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   cursor: pointer;
   text-align: center;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease, background 120ms ease;
+  box-shadow: 0 2px 8px rgba(217, 46, 46, 0.08);
 }
 
 .pos-chooser-opt:hover {
-  background: #fff7f7;
+  background: linear-gradient(145deg, #fff7f7 0%, #ffeaea 100%);
+  border-color: var(--pos-red);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(217, 46, 46, 0.18);
+}
+
+.pos-chooser-opt:active {
+  transform: scale(0.97);
+}
+
+.pos-chooser-opt svg {
+  width: 30px;
+  height: 30px;
+  color: var(--pos-red);
+  flex-shrink: 0;
 }
 
 .pos-chooser-opt strong {
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 800;
   color: var(--pos-ink);
+  line-height: 1.2;
 }
 
 .pos-chooser-opt span {
-  font-size: 10.5px;
-  color: var(--pos-ink);
+  font-size: 11px;
+  color: var(--pos-muted);
   font-weight: 500;
+  line-height: 1.3;
+}
+
+[data-theme="dark"] .pos-chooser-opt {
+  background: linear-gradient(145deg, #1a1a1a 0%, #2a1515 100%);
+  border-color: #4a2020;
+}
+
+[data-theme="dark"] .pos-chooser-opt:hover {
+  background: linear-gradient(145deg, #2a1515 0%, #3d1a1a 100%);
+  border-color: var(--pos-red);
 }
 
 /* Dish Pop-up Options */
@@ -1743,6 +1771,119 @@ body.pos-active textarea {
   color: var(--pos-muted);
   font-size: 13.5px;
 }
+
+/* ============================================================
+   POS UI COMPREHENSIVE VISUAL IMPROVEMENTS
+   ============================================================ */
+
+/* Better mode cards */
+.pos-mode-card {
+  box-shadow: 0 4px 16px rgba(28,25,23,.08), 0 1px 4px rgba(28,25,23,.04);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+  border: 1px solid var(--pos-border);
+}
+.pos-mode-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(28,25,23,.12);
+  border-color: color-mix(in srgb, var(--pos-red) 30%, var(--pos-border));
+}
+
+/* New order button — more vivid gradient */
+.pos-new-order-btn {
+  background: linear-gradient(135deg, var(--pos-red) 0%, #c42525 100%);
+  box-shadow: 0 10px 28px rgba(217,46,46,.32);
+}
+.pos-new-order-btn:hover {
+  background: linear-gradient(135deg, #c42525 0%, var(--pos-red) 100%);
+  box-shadow: 0 14px 36px rgba(217,46,46,.42);
+}
+
+/* POS card refinement */
+.pos-card {
+  box-shadow: 0 4px 16px rgba(28,25,23,.06);
+  transition: box-shadow 150ms ease;
+}
+
+/* Menu item cards */
+.pos-item-card {
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+.pos-item-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(28,25,23,.1);
+  border-color: color-mix(in srgb, var(--pos-red) 35%, var(--pos-border));
+}
+
+/* Table cards */
+.pos-table-card {
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.pos-table-card.free:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(28,25,23,.08); }
+.pos-table-card.busy:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(217,46,46,.18); }
+
+/* Better modal/sheet appearance */
+.pos-popcard, .pos-sheet-card {
+  box-shadow: 0 24px 80px rgba(28,25,23,.24), 0 8px 32px rgba(28,25,23,.12);
+}
+
+/* Hub tabs */
+.pos-hub-tab {
+  transition: background 120ms ease, color 120ms ease;
+}
+
+/* Receipt slip */
+.pos-receipt-slip {
+  box-shadow: 0 4px 20px rgba(28,25,23,.08);
+}
+
+/* Category buttons */
+.pos-cat-btn {
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+/* Primary/Secondary buttons */
+.pos-primary-btn {
+  box-shadow: 0 4px 14px rgba(217,46,46,.28);
+  transition: background 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+.pos-primary-btn:hover { box-shadow: 0 6px 20px rgba(217,46,46,.38); transform: translateY(-1px); }
+
+/* Paid chip improvements */
+.pos-paid-chip.paid {
+  background: linear-gradient(135deg, var(--pos-green), #0d6b32);
+  box-shadow: 0 3px 10px rgba(22,128,61,.25);
+}
+.pos-paid-chip.unpaid {
+  box-shadow: 0 2px 8px rgba(217,46,46,.12);
+}
+
+/* Active order rows */
+.pos-active-row {
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.pos-active-row:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(28,25,23,.1); }
+
+/* Dark mode improvements */
+[data-theme="dark"] .pos-mode-card { border-color: #282828; background: #1a1a1a; }
+[data-theme="dark"] .pos-mode-card:hover { border-color: color-mix(in srgb, var(--pos-red) 50%, #282828); }
+[data-theme="dark"] .pos-item-card { background: #1a1a1a; border-color: #282828; }
+[data-theme="dark"] .pos-item-card:hover { border-color: color-mix(in srgb, var(--pos-red) 50%, #282828); }
+[data-theme="dark"] .pos-active-row { background: #1a1a1a; border-color: #282828; }
+[data-theme="dark"] .pos-card { background: #1a1a1a; border-color: #282828; }
+[data-theme="dark"] .pos-topbar { background: #141414; border-color: #252525; }
+[data-theme="dark"] .pos-hub-tabs { background: #141414; border-color: #252525; }
+[data-theme="dark"] .pos-hub-tab { background: #1e1e1e; }
+[data-theme="dark"] .pos-hub-home { background: #1e1e1e; border-color: #282828; }
+[data-theme="dark"] .pos-home-menu { background: #1a1a1a; border-color: #282828; }
+[data-theme="dark"] .pos-home-menu-item:hover { background: #242424; }
+[data-theme="dark"] .pos-receipt-slip { background: #1a1a1a; border-color: #282828; }
+[data-theme="dark"] .pos-status-banner { background: #1a1a1a; border-color: #282828; }
+[data-theme="dark"] .pos-new-order-btn { box-shadow: 0 10px 28px rgba(230,57,70,.4); }
+[data-theme="dark"] .pos-cart-bar { box-shadow: 0 8px 24px rgba(230,57,70,.4); }
+[data-theme="dark"] .pos-cart-bar-wrap { background: linear-gradient(to top, var(--pos-bg) 65%, transparent); }
+[data-theme="dark"] .pos-area-switch-wrap { background: linear-gradient(to top, var(--pos-bg) 65%, transparent); }
+[data-theme="dark"] .pos-area-switch { background: #1a1a1a; border-color: #282828; }
+[data-theme="dark"] .pos-closed-row { background: #1a1a1a; border-color: #282828; }
 
 @keyframes posPopIn {
   from {

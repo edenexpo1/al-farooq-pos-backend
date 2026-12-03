@@ -622,7 +622,10 @@
             <p>${esc(DATA.RESTAURANT.tagline)} · ${esc(todayStr)}</p>
           </div>
         </div>
-        <button type="button" class="pos-icon-btn" id="pos-home-menu-btn" aria-label="Menu" aria-haspopup="menu" aria-expanded="${ui.homeMenuOpen}">${ICON.menu}</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="pos-icon-btn" id="pos-theme-toggle" aria-label="Toggle theme" title="Toggle theme" style="font-size:18px">☀</button>
+          <button type="button" class="pos-icon-btn" id="pos-home-menu-btn" aria-label="Menu" aria-haspopup="menu" aria-expanded="${ui.homeMenuOpen}">${ICON.menu}</button>
+        </div>
         ${
           ui.homeMenuOpen
             ? `<div class="pos-menu-backdrop" id="pos-menu-backdrop"></div>
@@ -683,6 +686,22 @@
       </div>
     `;
 
+    const themeToggleBtn = frame.querySelector('#pos-theme-toggle');
+    if (themeToggleBtn) {
+      const updateThemeBtn = () => {
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        themeToggleBtn.textContent = isDark ? '☾' : '☀';
+        themeToggleBtn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+      };
+      updateThemeBtn();
+      themeToggleBtn.onclick = () => {
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        const newMode = isDark ? 'light' : 'dark';
+        document.documentElement.dataset.theme = newMode;
+        localStorage.setItem('alfarook-theme', newMode);
+        updateThemeBtn();
+      };
+    }
     frame.querySelector('#pos-home-menu-btn').onclick = () => {
       ui.homeMenuOpen = !ui.homeMenuOpen;
       render();
@@ -2147,6 +2166,7 @@
   });
 
   window.AlFarooqPOS = {
+  __themeInit: (() => { const t = localStorage.getItem('alfarook-theme') || 'light'; document.documentElement.dataset.theme = t; })(),
     mount(adapter) {
       ctx = adapter;
       ui.route = 'home';

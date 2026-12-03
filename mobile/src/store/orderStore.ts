@@ -12,6 +12,7 @@ export type OrderItem = {
   name: string;
   price: number;
   qty: number;
+  variant?: string;
 };
 
 export type Order = {
@@ -76,12 +77,12 @@ export const useOrderStore = create<OrderStore>()(
         set(s => ({
           orders: s.orders.map(o => {
             if (o.id !== orderId) return o;
-            const existing = o.items.find(i => i.menuItemId === item.menuItemId);
+            const existing = o.items.find(i => i.menuItemId === item.menuItemId && i.variant === item.variant);
             if (existing) {
               return {
                 ...o,
                 items: o.items.map(i =>
-                  i.menuItemId === item.menuItemId ? { ...i, qty: i.qty + item.qty } : i
+                  i.menuItemId === item.menuItemId && i.variant === item.variant ? { ...i, qty: i.qty + item.qty } : i
                 ),
               };
             }

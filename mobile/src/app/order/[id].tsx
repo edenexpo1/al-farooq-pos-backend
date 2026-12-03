@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
+  View, Text, TouchableOpacity, StyleSheet, SafeAreaView, Modal,
   FlatList, ScrollView, TextInput,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Colors, Fonts, Radius, Shadows } from '../../theme';
-import { menuItems, categories } from '../../data/menu';
+import { menuItems, categories, MenuItem } from '../../data/menu';
 import { useOrderStore, calcSubtotal, calcTotal, OrderItem } from '../../store/orderStore';
 
 export default function OrderScreen() {
@@ -14,6 +14,7 @@ export default function OrderScreen() {
   const { getOrder, addItem, updateItemQty, removeItem, setDiscount, cancelOrder } = useOrderStore();
   const [activeCat, setActiveCat] = useState('all');
   const [search, setSearch] = useState('');
+  const [variantModal, setVariantModal] = useState<{ item: MenuItem; variant?: string } | null>(null);
 
   const order = getOrder(id);
   if (!order) return null;
@@ -27,8 +28,29 @@ export default function OrderScreen() {
   const total = calcTotal(order.items, order.discount);
   const itemCount = order.items.reduce((s, i) => s + i.qty, 0);
 
-  const handleAdd = (menuItemId: string, name: string, price: number) => {
-    addItem(id, { menuItemId, name, price, qty: 1 });
+  const handleAdd = (item: MenuItem) => {
+    if (item.variants && item.variants.length > 0) {
+      setVariantModal({ item });
+    } else {
+      addItem(id, { menuItemId: item.id, name: item.name, price: item.price, qty: 1 });
+    }
+  };
+
+  const handleVariantSelect = (variantKey: string) => {
+    if (!variantModal?.item) return;
+    const item = variantModal.item;
+    const variant = item.variants?.find(v => v.key === variantKey);
+    if (!variant) return;
+
+    const price = variant.price ?? variant.full ?? variant.half ?? item.price;
+    addItem(id, {
+      menuItemId: item.id,
+      name: item.name,
+      price,
+      qty: 1,
+      variant: variantKey,
+    });
+    setVariantModal(null);
   };
 
   const getQtyInOrder = (menuItemId: string) =>
@@ -101,7 +123,7 @@ export default function OrderScreen() {
               return (
                 <TouchableOpacity
                   style={[styles.menuCard, qty > 0 && styles.menuCardSelected]}
-                  onPress={() => handleAdd(item.id, item.name, item.price)}
+                  onPress={() => handleAdd(item)}
                   activeOpacity={0.8}
                 >
                   <Text style={styles.menuName} numberOfLines={2}>{item.name}</Text>
@@ -184,6 +206,39 @@ export default function OrderScreen() {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Variant Selection Modal */}
+      <Modal visible={!!variantModal} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>{variantModal?.item.name}</Text>
+            <Text style={styles.modalSubtitle}>Choose a type</Text>
+            <View style={styles.variantList}>
+              {variantModal?.item.variants?.map((variant) => (
+                <TouchableOpacity
+                  key={variant.key}
+                  style={styles.variantButton}
+                  onPress={() => handleVariantSelect(variant.key)}
+                >
+                  <View style={styles.variantInfo}>
+                    <Text style={styles.variantLabel}>{variant.label}</Text>
+                    <Text style={styles.variantDiet}>{variant.diet}</Text>
+                  </View>
+                  <Text style={styles.variantPrice}>
+                    ₹{variant.price ?? variant.full ?? variant.half ?? variantModal.item.price}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <TouchableOpacity
+              style={styles.modalCloseBtn}
+              onPress={() => setVariantModal(null)}
+            >
+              <Text style={styles.modalCloseText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -263,4 +318,69 @@ const styles = StyleSheet.create({
   },
   checkoutBtnDisabled: { backgroundColor: Colors.border },
   checkoutBtnText: { fontFamily: Fonts.semiBold, fontSize: 15, color: Colors.white },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: Colors.white,
+    borderRadius: Radius.lg,
+    padding: 20,
+    width: '85%',
+    maxHeight: '80%',
+  },
+  modalTitle: {
+    fontFamily: Fonts.semiBold,
+    fontSize: 18,
+    color: Colors.ink,
+    marginBottom: 4,
+  },
+  modalSubtitle: {
+    fontFamily: Fonts.regular,
+    fontSize: 13,
+    color: Colors.muted,
+    marginBottom: 16,
+  },
+  variantList: {
+    marginBottom: 16,
+  },
+  variantButton: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  variantInfo: {
+    gap: 2,
+  },
+  variantLabel: {
+    fontFamily: Fonts.semiBold,
+    fontSize: 14,
+    color: Colors.ink,
+  },
+  variantDiet: {
+    fontFamily: Fonts.regular,
+    fontSize: 12,
+    color: Colors.muted,
+  },
+  variantPrice: {
+    fontFamily: Fonts.semiBold,
+    fontSize: 14,
+    color: Colors.red,
+  },
+  modalCloseBtn: {
+    backgroundColor: Colors.border,
+    paddingVertical: 12,
+    borderRadius: Radius.md,
+    alignItems: 'center',
+  },
+  modalCloseText: {
+    fontFamily: Fonts.semiBold,
+    fontSize: 14,
+    color: Colors.ink,
+  },
 });

@@ -1,0 +1,1 @@
+window.API_URL = "https://al-farooq-pos-backend.onrender.com";

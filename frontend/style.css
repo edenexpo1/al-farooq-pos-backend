@@ -652,6 +652,7 @@ body:has(.modal-bg.pos-modal-bg){overflow:hidden;overscroll-behavior:none}
 .variant-price-section{padding:12px;background:var(--bg);border-radius:var(--radius-md);border:1px solid var(--border);margin-bottom:12px}
 .variant-price-section h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ink)}
 .variant-price-section[hidden]{display:none}
+.menu-type-badges{display:flex;flex-wrap:wrap;gap:4px}
 .diet-filter-group{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .diet-filter-group label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;margin:0;padding:0}
 @media(max-width:950px){.menu-filter-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}.menu-filter-toolbar input{grid-column:1/-1}.menu-admin-table{min-width:780px}}

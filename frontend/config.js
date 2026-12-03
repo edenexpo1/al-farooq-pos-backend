@@ -1,1 +1,1 @@
-window.API_URL = "https://al-farook-backend.onrender.com";
+window.API_URL = "https://al-farooq-backend.onrender.com";

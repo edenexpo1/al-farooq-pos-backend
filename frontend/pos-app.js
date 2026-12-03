@@ -698,7 +698,7 @@
         const isDark = document.documentElement.dataset.theme === 'dark';
         const newMode = isDark ? 'light' : 'dark';
         document.documentElement.dataset.theme = newMode;
-        localStorage.setItem('alfarook-theme', newMode);
+        localStorage.setItem('al-farooq-theme', newMode);
         updateThemeBtn();
       };
     }
@@ -2166,7 +2166,7 @@
   });
 
   window.AlFarooqPOS = {
-  __themeInit: (() => { const t = localStorage.getItem('alfarook-theme') || 'light'; document.documentElement.dataset.theme = t; })(),
+  __themeInit: (() => { const t = localStorage.getItem('al-farooq-theme') || 'light'; document.documentElement.dataset.theme = t; })(),
     mount(adapter) {
       ctx = adapter;
       ui.route = 'home';

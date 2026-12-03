@@ -652,3 +652,95 @@ body:has(.modal-bg.pos-modal-bg){overflow:hidden;overscroll-behavior:none}
 .report-range-error{flex-basis:100%;margin:0}
 .report-expense-breakdown{margin:14px 0}
 @media(max-width:560px){.report-range-form{display:grid;grid-template-columns:minmax(0,1fr)}.report-range-form .field{min-width:0}.report-range-form>.btn{width:100%}}
+
+/* MOBILE INTERFACE IMPROVEMENTS */
+/* Responsive layout improvements */
+@media(max-width:768px){
+  .side{width:100%;position:relative;padding:16px 12px 12px;margin-bottom:14px}
+  .main{margin-left:0}
+  .content{padding:16px 14px 32px}
+  .page-head{flex-direction:column;align-items:flex-start}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Larger touch targets on mobile - minimum 44px */
+@media(max-width:560px){
+  .btn{min-height:44px;padding:12px 16px;font-size:13px}
+  .btn.wide{min-height:48px}
+  .field input,.field select{height:44px;font-size:16px;padding:12px}
+  .theme-toggle{width:44px;height:44px;font-size:20px}
+  .profile button{width:44px;height:44px;font-size:18px}
+  .actions button{min-height:38px;padding:0 12px;font-size:11px}
+  
+  /* Better form spacing on mobile */
+  .field{margin:16px 0;font-size:13px}
+  .login-card{padding:28px 20px}
+  .login h1{font-size:26px}
+  
+  /* Improved navigation */
+  .side nav button{min-height:48px;padding:0 14px;gap:12px;font-size:13px}
+  .nav-icon{width:24px;font-size:18px}
+  
+  /* Better table/list experience */
+  th,td{padding:12px 10px;font-size:11px}
+  th{font-size:10px}
+  
+  /* Modal improvements */
+  .modal{padding:18px}
+  .modal-head{padding:0 0 12px}
+  .modal-actions{flex-direction:column-reverse;gap:10px}
+  .modal-actions .btn{width:100%}
+  
+  /* Settlement modal improvements */
+  .settlement-modal .btn{min-height:44px}
+  
+  /* Badge improvements for touch */
+  .badge{padding:6px 12px;font-size:10px;min-height:28px}
+}
+
+/* Tablet adjustments (560px - 1024px) */
+@media(max-width:1024px) and (min-width:561px){
+  .btn{min-height:42px;padding:10px 14px}
+  .field input,.field select{height:42px;font-size:15px;padding:10px}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .side nav button{min-height:46px}
+}
+
+/* Login screen mobile optimization */
+@media(max-width:560px){
+  .login{padding:16px}
+  .login-card{width:100%;border-radius:14px}
+  .login-card .btn{width:100%}
+  .login .theme-toggle{top:16px;right:16px}
+}
+
+/* Toast notification positioning on mobile */
+.toast{position:fixed;bottom:env(safe-area-inset-bottom,16px);right:16px;left:16px;max-width:calc(100% - 32px);z-index:100}
+
+/* Improve small screen readability */
+@media(max-width:480px){
+  body{font-size:14px;line-height:1.6}
+  .login h1{margin-bottom:8px;font-size:24px}
+  .sub{font-size:13px;margin-bottom:18px}
+  .page-head h1{font-size:22px}
+  .panel h2{font-size:16px}
+}
+
+/* Reduce sidebar on very small screens */
+@media(max-width:380px){
+  .side nav button{min-height:44px;padding:0 10px;font-size:12px}
+  .nav-icon{width:20px;font-size:16px}
+  .brand{margin:0 0 20px;font-size:16px}
+  .side{padding:12px 8px 8px}
+}
+
+/* Better accessibility for touch - hover states only on non-touch */
+@media(hover:hover) and (pointer:fine){
+  .btn:hover{transform:translateY(-1px)}
+  .side nav button:hover{background:color-mix(in srgb,var(--g) 8%,var(--surface))}
+}
+
+@media(hover:none) and (pointer:coarse){
+  .btn:active{transform:translateY(0);background:color-mix(in srgb,var(--g) 95%,#000)}
+  .side nav button:active{background:color-mix(in srgb,var(--g) 15%,var(--surface))}
+}

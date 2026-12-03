@@ -65,7 +65,7 @@ const initialState={menu:[
 let platformHash=bcrypt.hashSync(process.env.PLATFORM_ADMIN_PASSWORD,10),platformSettings;
 async function init(){
   await mongo.connect();
-  db=mongo.db(process.env.MONGODB_DB||'al_farook');
+  db=mongo.db(process.env.MONGODB_DB||'al_farooq');
   restaurants=db.collection('restaurants');states=db.collection('restaurant_state');staffAccounts=db.collection('restaurant_staff');platformSettings=db.collection('platform_settings');securityLimits=db.collection('security_limits');sessions=db.collection('sessions');
   await securityLimits.createIndex({expiresAt:1},{expireAfterSeconds:0});
   await sessions.createIndex({expiresAt:1},{expireAfterSeconds:0});

@@ -1918,6 +1918,48 @@ body.pos-active textarea {
 [data-theme="dark"] .pos-area-switch { background: #1a1a1a; border-color: #282828; }
 [data-theme="dark"] .pos-closed-row { background: #1a1a1a; border-color: #282828; }
 
+/* Comprehensive dark mode color fixes for all hardcoded backgrounds */
+[data-theme="dark"] .pos-home-menu-item { background: transparent; color: var(--pos-ink); }
+[data-theme="dark"] .pos-home-menu-item:hover { background: rgba(255, 255, 255, 0.08); }
+[data-theme="dark"] .pos-sheet-card { background: var(--pos-card); }
+[data-theme="dark"] .pos-popcard { background: var(--pos-card); }
+[data-theme="dark"] .pos-popcard-wrap { background: transparent; }
+[data-theme="dark"] .pos-modal-overlay { background: rgba(0, 0, 0, 0.6); }
+[data-theme="dark"] .pos-step-pill { background: rgba(255, 255, 255, 0.08); color: var(--pos-red); border-color: var(--pos-border); }
+[data-theme="dark"] .pos-returning-card { background: rgba(255, 255, 255, 0.05); border-color: var(--pos-border); }
+[data-theme="dark"] .pos-input-box { background: var(--pos-card); border-color: var(--pos-border); color: var(--pos-ink); }
+[data-theme="dark"] .pos-input-box input, [data-theme="dark"] .pos-input-box textarea { background: var(--pos-card); color: var(--pos-ink); border-color: var(--pos-border); }
+[data-theme="dark"] .pos-status-banner { background: rgba(46, 204, 113, 0.1); border-color: rgba(46, 204, 113, 0.3); color: var(--pos-ink); }
+[data-theme="dark"] .pos-menu-sec-head { background: transparent; color: var(--pos-ink); border-color: var(--pos-border); }
+[data-theme="dark"] .pos-cat-btn { background: transparent; color: var(--pos-muted); border-color: transparent; }
+[data-theme="dark"] .pos-cat-btn.active { background: rgba(230, 57, 70, 0.15); color: var(--pos-red); border-color: var(--pos-red); }
+[data-theme="dark"] .pos-sheet-card::before { background: #1a1a1a; }
+[data-theme="dark"] .pos-topbar-title h2, [data-theme="dark"] .pos-topbar-title p { color: var(--pos-ink); }
+[data-theme="dark"] .pos-pill-btn { background: rgba(255, 255, 255, 0.08); color: var(--pos-ink); border-color: var(--pos-border); }
+[data-theme="dark"] .pos-primary-btn { background: var(--pos-red); color: #fff; }
+[data-theme="dark"] .pos-primary-btn:hover { background: var(--pos-red-hover); }
+[data-theme="dark"] .pos-secondary-btn { background: rgba(255, 255, 255, 0.08); color: var(--pos-ink); border-color: var(--pos-border); }
+[data-theme="dark"] .pos-secondary-btn:hover { background: rgba(255, 255, 255, 0.15); }
+[data-theme="dark"] .pos-hanging-cancel { background: rgba(255, 0, 0, 0.1); color: #ff4444; }
+[data-theme="dark"] .pos-hanging-cancel:hover { background: rgba(255, 0, 0, 0.2); }
+[data-theme="dark"] .pos-choice-pill { background: rgba(255, 255, 255, 0.06); color: var(--pos-ink); border-color: var(--pos-border); }
+[data-theme="dark"] .pos-choice-pill.active { background: var(--pos-red); color: #fff; border-color: var(--pos-red); }
+[data-theme="dark"] .pos-choice-pill:hover { background: rgba(255, 255, 255, 0.12); }
+[data-theme="dark"] .pos-step-btn { background: rgba(255, 255, 255, 0.08); color: var(--pos-ink); border-color: var(--pos-border); }
+[data-theme="dark"] .pos-step-btn.bin { background: rgba(255, 0, 0, 0.15); color: #ff4444; border-color: rgba(255, 0, 0, 0.3); }
+[data-theme="dark"] .pos-dish-line { border-color: var(--pos-border); color: var(--pos-ink); }
+[data-theme="dark"] .pos-dish-line-title { color: var(--pos-ink); }
+[data-theme="dark"] .pos-dish-line-sub { color: var(--pos-muted); }
+[data-theme="dark"] .pos-receipt-table { background: var(--pos-card); }
+[data-theme="dark"] .pos-receipt-table th { background: rgba(255, 255, 255, 0.05); color: var(--pos-muted); border-color: var(--pos-border); }
+[data-theme="dark"] .pos-receipt-table td { color: var(--pos-ink); border-color: var(--pos-border); }
+[data-theme="dark"] .pos-empty { color: var(--pos-muted); }
+[data-theme="dark"] .pos-opt-label { color: var(--pos-muted); }
+[data-theme="dark"] .pos-qty-row { color: var(--pos-ink); }
+[data-theme="dark"] .pos-active-no { background: var(--pos-red); color: #fff; }
+[data-theme="dark"] .pos-active-meta { color: var(--pos-muted); }
+[data-theme="dark"] .pos-closed-amt { color: var(--pos-ink); }
+
 @keyframes posPopIn {
   from {
     opacity: 0;

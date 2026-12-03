@@ -1,0 +1,32 @@
+name: EAS Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup EAS
+        run: npm install -g eas-cli
+
+      - name: Build APK
+        env:
+          EAS_TOKEN: ${{ secrets.EAS_TOKEN }}
+        working-directory: mobile
+        run: eas build --platform android --build-type apk --non-interactive
+
+      - name: Build AAB
+        env:
+          EAS_TOKEN: ${{ secrets.EAS_TOKEN }}
+        working-directory: mobile
+        run: eas build --platform android --build-type aab --non-interactive

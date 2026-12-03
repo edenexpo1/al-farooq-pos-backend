@@ -305,6 +305,7 @@ td code { font-size: 9px; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .metric { min-height: 90px; padding: 14px; }
 }
+@media (max-width: 760px) {
   .side { inset: auto 0 0; width: auto; height: calc(68px + env(safe-area-inset-bottom)); flex-direction: row; align-items: center; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-right: 0; }
   .side > .brand, .side > .branch, .side > .nav-title { display: none; }
   .side nav .nav-title { display: none; }
@@ -601,8 +602,6 @@ body:has(.modal-bg.pos-modal-bg){overflow:hidden;overscroll-behavior:none}
 
 /* Order desk tabs, advance scheduling, and kitchen queue */
 .order-view-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.order-schedule-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:10px 0}.order-schedule-controls .field{min-width:min(100%,220px);margin:0}.order-schedule-controls [hidden]{display:none!important}.order-external-id{display:block;margin-top:4px;color:var(--muted);font-size:11px}.kitchen-ticket-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}.kitchen-ticket{padding:14px}.kitchen-ticket .panel-head{align-items:flex-start}.kitchen-item{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--line)}.kitchen-note{padding:9px;border-radius:8px;background:var(--surface-soft);color:var(--muted)}.kitchen-ticket .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.kitchen-ticket .actions .btn,.kitchen-ticket .actions button{min-height:38px}@media(max-width:560px){.order-view-tabs>.btn{flex:1 1 100%;min-height:42px}.order-schedule-controls{display:grid;grid-template-columns:minmax(0,1fr)}.order-schedule-controls .field{min-width:0}}
-
-.cash-movement-form{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}.cash-movement-form .field{margin:0}.cash-movement-form .btn{min-height:43px}@media(max-width:760px){.cash-movement-form{grid-template-columns:repeat(2,minmax(0,1fr)}}@media(max-width:480px){.cash-movement-form{grid-template-columns:minmax(0,1fr)}}
 
 .cash-movement-form{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}.cash-movement-form .field{margin:0}.cash-movement-form .btn{min-height:43px}@media(max-width:760px){.cash-movement-form{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.cash-movement-form{grid-template-columns:minmax(0,1fr)}}
 

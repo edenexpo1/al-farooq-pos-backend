@@ -649,8 +649,8 @@ body:has(.modal-bg.pos-modal-bg){overflow:hidden;overscroll-behavior:none}
 .menu-variants-choices label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer;padding:0;margin:0}
 .menu-variants-choices input[type="checkbox"]{margin:0;cursor:pointer}
 #variant-prices{margin-top:16px}
-.variant-price-section{padding:12px;background:var(--bg);border-radius:var(--radius-md);border:1px solid var(--border);margin-bottom:12px}
-.variant-price-section h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ink)}
+.variant-price-section{padding:10px;background:var(--bg);border-radius:var(--radius-md);border:1px solid var(--border);margin-bottom:10px}
+.variant-price-section h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--ink)}
 .variant-price-section[hidden]{display:none}
 .menu-type-badges{display:flex;flex-wrap:wrap;gap:4px}
 .diet-filter-group{display:flex;gap:12px;flex-wrap:wrap;align-items:center}

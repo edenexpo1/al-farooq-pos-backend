@@ -610,6 +610,7 @@ body:has(.modal-bg.pos-modal-bg){overflow:hidden;overscroll-behavior:none}
 /* Clear menu picking in touchscreen and keyboard billing modes */
 .pos-menu-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));align-content:start;gap:10px}
 .pos-menu-tile{min-width:0;overflow:hidden;overflow-wrap:normal;word-break:normal}
+.pos-menu-image{display:block;width:calc(100% + 22px);height:90px;margin:-11px -11px 2px;object-fit:cover;border-radius:9px 9px 0 0;flex:none}
 .pos-menu-tile .pos-item-name{display:block;min-width:0;max-width:100%;overflow-wrap:break-word;word-break:normal;line-height:1.35}
 .pos-menu-tile small{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:8px;padding-right:22px;white-space:normal;overflow-wrap:normal}
 .pos-menu-tile small>span:last-child{min-width:0;text-align:right;white-space:normal;overflow-wrap:break-word}

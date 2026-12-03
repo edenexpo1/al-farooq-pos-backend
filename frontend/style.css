@@ -714,9 +714,6 @@ body:has(.modal-bg.pos-modal-bg){overflow:hidden;overscroll-behavior:none}
   .login .theme-toggle{top:16px;right:16px}
 }
 
-/* Toast notification positioning on mobile */
-.toast{position:fixed;bottom:env(safe-area-inset-bottom,16px);right:16px;left:16px;max-width:calc(100% - 32px);z-index:100}
-
 /* Improve small screen readability */
 @media(max-width:480px){
   body{font-size:14px;line-height:1.6}

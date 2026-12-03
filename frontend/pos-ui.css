@@ -250,7 +250,7 @@ body.pos-active textarea {
 }
 
 .pos-icon-btn:hover {
-  background: rgba(0, 0, 0, 0.05);
+  background: color-mix(in srgb, var(--pos-ink) 10%, transparent);
 }
 
 .pos-icon-btn svg {
@@ -1170,7 +1170,8 @@ body.pos-active textarea {
 
 .pos-chooser-opt span {
   font-size: 10.5px;
-  color: var(--pos-muted);
+  color: var(--pos-ink);
+  font-weight: 500;
 }
 
 /* Dish Pop-up Options */

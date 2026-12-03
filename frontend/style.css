@@ -84,9 +84,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .branch small { display: block; margin-bottom: 5px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .8px; }
 .nav-title { margin: 12px 10px 8px; color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: 1.15px; }
 .side nav { display: grid; gap: 5px; overflow-y: auto; }
-.side nav button { display: flex; min-height: 43px; align-items: center; gap: 11px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); text-align: left; font-size: 12px; font-weight: 650; transition: background .2s, color .2s; }
-.side nav button:hover { background: color-mix(in srgb, var(--g) 8%, var(--surface)); color: var(--ink); }
-.side nav button.active { background: color-mix(in srgb, var(--g) 11%, var(--surface)); color: var(--g); }
+.side nav button { display: flex; min-height: 43px; align-items: center; gap: 11px; padding: 0 12px; border: 2px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); text-align: left; font-size: 12px; font-weight: 650; transition: background .2s, color .2s, border-color .2s; }
+.side nav button:hover { background: color-mix(in srgb, var(--g) 8%, var(--surface)); color: var(--ink); border-color: color-mix(in srgb, var(--g) 20%, transparent); }
+.side nav button.active { background: color-mix(in srgb, var(--g) 15%, var(--surface)); color: var(--g); border-color: var(--g); font-weight: 700; }
 .nav-icon { display: inline-grid; width: 21px; place-items: center; font-size: 16px; }
 .profile { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 16px 3px 2px; border-top: 1px solid var(--line); }
 .avatar { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border: 1px solid color-mix(in srgb, var(--g) 12%, transparent); border-radius: 50%; background: var(--surface-soft); color: var(--g); font-size: 11px; font-weight: 800; }

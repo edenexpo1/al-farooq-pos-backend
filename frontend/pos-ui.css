@@ -14,6 +14,21 @@
   --pos-radius: 18px;
 }
 
+[data-theme="dark"] {
+  --pos-bg: #0f0f0f;
+  --pos-card: #1a1a1a;
+  --pos-red: #e63946;
+  --pos-red-hover: #f94444;
+  --pos-red-soft: #3d1a1f;
+  --pos-ink: #f5f5f5;
+  --pos-muted: #a8a8a8;
+  --pos-border: #2d2d2d;
+  --pos-green: #2ecc71;
+  --pos-green-soft: #1a3d2a;
+  --pos-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  --pos-shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -105,8 +120,9 @@ body.pos-active textarea {
   padding: 0 14px;
   font-size: 15px;
   outline: none;
-  background: #fff;
+  background: var(--pos-card);
   color: var(--pos-ink);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .login-card .field input:focus {

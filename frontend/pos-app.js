@@ -45,6 +45,8 @@
     chooserOpen: false,
     dishModal: null,
     orderPopupNo: null,
+    settlementOrderNo: null,
+    settlementMethod: 'Cash',
     activeCategory: 'Rice',
     cart: [],
     cartType: 'takeaway', // takeaway | delivery
@@ -1183,14 +1185,8 @@
     if (lines.length) {
       bindSwipeHandles(frame, {
         [`checkout-${no}`]: async () => {
-          o.paid = true;
-          o.payment = 'Paid';
-          o.amountPaid = Number(o.total || 0);
-          o.posStatus = 'closed';
-          o.status = 'Served';
-          o.closedAt = new Date().toISOString();
-          await saveState();
-          navigate('bill', { orderNo: no, billFresh: true }, false);
+          ui.settlementOrderNo = no;
+          render();
           return true;
         },
       });
@@ -2137,11 +2133,40 @@
     }
   }
 
+  function renderSettlementModal() {
+    if (!ui.settlementOrderNo) return '';
+    const o = findOrderByNo(ui.settlementOrderNo);
+    if (!o) {
+      ui.settlementOrderNo = null;
+      return '';
+    }
+    return `<div class="pos-modal-overlay" id="pos-settlement-overlay">
+      <div class="pos-popcard-wrap">
+        <div class="pos-popcard" style="max-width:320px">
+          <div style="text-align:center;margin-bottom:16px">
+            <h3 style="margin:0 0 4px;font-size:18px;font-weight:800">Payment Method</h3>
+            <div style="font-size:13px;color:var(--pos-muted)">Select payment type for Order #${orderNoOf(o)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+            <button type="button" class="pos-settlement-btn ${ui.settlementMethod === 'Cash' ? 'active' : ''}" data-settle-method="Cash" style="border:2px solid #d6d3d1;border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${ui.settlementMethod === 'Cash' ? 'var(--pos-red)' : 'transparent'};color:${ui.settlementMethod === 'Cash' ? '#fff' : 'var(--pos-ink)'};cursor:pointer">
+              💵 Cash
+            </button>
+            <button type="button" class="pos-settlement-btn ${ui.settlementMethod === 'UPI' ? 'active' : ''}" data-settle-method="UPI" style="border:2px solid #d6d3d1;border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${ui.settlementMethod === 'UPI' ? 'var(--pos-red)' : 'transparent'};color:${ui.settlementMethod === 'UPI' ? '#fff' : 'var(--pos-ink)'};cursor:pointer">
+              📱 UPI
+            </button>
+          </div>
+          <button type="button" class="pos-primary-btn" id="pos-settlement-confirm" style="width:100%;margin-bottom:8px">Confirm & Print Bill</button>
+          <button type="button" class="pos-secondary-btn" id="pos-settlement-cancel" style="width:100%">Cancel</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
   function render() {
     if (!ctx) return;
     document.body.classList.add('pos-active');
     const app = ctx.app;
-    app.innerHTML = `<div class="pos-shell"><div class="pos-frame" id="pos-frame"></div>${renderChooserModal()}${renderDishModal()}${renderOrderPopup()}</div>`;
+    app.innerHTML = `<div class="pos-shell"><div class="pos-frame" id="pos-frame"></div>${renderChooserModal()}${renderDishModal()}${renderOrderPopup()}${renderSettlementModal()}</div>`;
     const frame = app.querySelector('#pos-frame');
 
     if (ui.route === 'home') renderHome(frame);
@@ -2156,6 +2181,38 @@
     else renderHome(frame);
 
     bindOverlays(app);
+
+    // Settlement modal bindings
+    const settlementOverlay = app.querySelector('#pos-settlement-overlay');
+    if (settlementOverlay) {
+      settlementOverlay.querySelectorAll('[data-settle-method]').forEach((btn) => {
+        btn.onclick = () => {
+          ui.settlementMethod = btn.dataset.settleMethod;
+          render();
+        };
+      });
+      settlementOverlay.querySelector('#pos-settlement-confirm').onclick = async () => {
+        const o = findOrderByNo(ui.settlementOrderNo);
+        if (o) {
+          o.paid = true;
+          o.payment = 'Paid';
+          o.paymentMethod = ui.settlementMethod;
+          o.amountPaid = Number(o.total || 0);
+          o.posStatus = 'closed';
+          o.status = 'Served';
+          o.closedAt = new Date().toISOString();
+          await saveState();
+          ui.settlementOrderNo = null;
+          ui.settlementMethod = 'Cash';
+          navigate('bill', { orderNo: orderNoOf(o), billFresh: true }, false);
+        }
+      };
+      settlementOverlay.querySelector('#pos-settlement-cancel').onclick = () => {
+        ui.settlementOrderNo = null;
+        ui.settlementMethod = 'Cash';
+        render();
+      };
+    }
   }
 
   window.addEventListener('keydown', (event) => {

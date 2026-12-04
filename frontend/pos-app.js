@@ -47,7 +47,6 @@
     orderPopupNo: null,
     settlementOrderNo: null,
     settlementMethod: 'Cash',
-    settlementPendingCart: null, // cart awaiting payment selection
     activeCategory: 'Rice',
     cart: [],
     cartType: 'takeaway', // takeaway | delivery
@@ -784,7 +783,7 @@
 
   function renderChooserModal() {
     if (!ui.chooserOpen) return '';
-    return `<div class="pos-modal-overlay" id="pos-chooser-overlay">
+    return `<div class="pos-modal-overlay" id="pos-chooser-overlay" role="dialog" aria-modal="true" aria-label="New order">
       <div class="pos-popcard-wrap">
         <div class="pos-popcard">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
@@ -792,7 +791,7 @@
               <h3 style="margin:0;font-size:18px;font-weight:700">New order</h3>
               <p style="margin:2px 0 0;font-size:12.5px;color:var(--pos-muted)">Dine In, Takeaway or Delivery?</p>
             </div>
-            <button type="button" class="pos-icon-btn" id="pos-chooser-close" style="width:36px;height:36px">✕</button>
+            <button type="button" class="pos-icon-btn" id="pos-chooser-close" aria-label="Close" style="width:36px;height:36px">✕</button>
           </div>
           <div class="pos-chooser-grid">
             <button type="button" class="pos-chooser-opt" data-choose="dinein">
@@ -1051,7 +1050,7 @@
 
     frame.innerHTML = `
       <header class="pos-topbar">
-        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <button type="button" class="pos-icon-btn" id="pos-back-btn" aria-label="Go back">${ICON.back}</button>
         <div class="pos-topbar-title">
           <h2>Table ${tNo}</h2>
           <p>${tableAreaLabel(tNo)} · ${orders.length} orders · ${money(total)}</p>
@@ -1118,7 +1117,7 @@
 
     frame.innerHTML = `
       <header class="pos-topbar">
-        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <button type="button" class="pos-icon-btn" id="pos-back-btn" aria-label="Go back">${ICON.back}</button>
         <div class="pos-topbar-title">
           <h2>Dine In</h2>
           <p>${tableAreaLabel(tNo)} · ${formatElapsed(o.createdAt)} · ${formatClock(o.createdAt)}</p>
@@ -1288,7 +1287,7 @@
 
     frame.innerHTML = `
       <header class="pos-topbar">
-        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <button type="button" class="pos-icon-btn" id="pos-back-btn" aria-label="Go back">${ICON.back}</button>
         <span class="pos-mode-icon" style="width:36px;height:36px;border-radius:10px">${headIcon}</span>
         <div class="pos-topbar-title">
           <h2>${esc(title)}</h2>
@@ -1445,10 +1444,10 @@
         : item.name;
     const actionText = ui.menuTarget.kind === 'cart' ? 'Add to order' : 'Add to table';
 
-    return `<div class="pos-modal-overlay sheet" id="pos-dish-overlay">
+    return `<div class="pos-modal-overlay sheet" id="pos-dish-overlay" role="dialog" aria-modal="true" aria-label="Add item">
       <div class="pos-sheet-card">
         <div class="pos-dish-hero">
-          <button type="button" class="pos-dish-close" id="pos-dish-close">✕</button>
+          <button type="button" class="pos-dish-close" id="pos-dish-close" aria-label="Close">✕</button>
           ${item.image ? `<img src="${esc(item.image)}" style="max-height:110px;border-radius:12px" alt="">` : DATA.plateArtSvg(item.category, 'hero')}
         </div>
         <div style="display:flex;align-items:center;gap:8px">
@@ -1501,7 +1500,7 @@
 
     frame.innerHTML = `
       <header class="pos-topbar">
-        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <button type="button" class="pos-icon-btn" id="pos-back-btn" aria-label="Go back">${ICON.back}</button>
         <div class="pos-topbar-title">
           <h2>Current order</h2>
           <p>Order #${no}</p>
@@ -1646,7 +1645,7 @@
 
     frame.innerHTML = `
       <header class="pos-topbar">
-        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <button type="button" class="pos-icon-btn" id="pos-back-btn" aria-label="Go back">${ICON.back}</button>
         <div class="pos-topbar-title">
           <h2>Customer details</h2>
           <p>Delivery · ${editingOrder ? `Order #${no}` : `New order #${no}`}</p>
@@ -1793,7 +1792,7 @@
 
     frame.innerHTML = `
       <header class="pos-topbar">
-        <button type="button" class="pos-icon-btn" id="pos-bill-close">✕</button>
+        <button type="button" class="pos-icon-btn" id="pos-bill-close" aria-label="Close">✕</button>
         <div class="pos-topbar-title">
           <h2>${tk === 'dinein' ? `Bill · Table ${tNo}` : 'Order placed'}</h2>
           <p>Bill #${no} · ${orderTypeLabel(o)}</p>
@@ -1967,7 +1966,7 @@
 
     frame.innerHTML = `
       <header class="pos-topbar">
-        <button type="button" class="pos-icon-btn" id="pos-back-btn">${ICON.back}</button>
+        <button type="button" class="pos-icon-btn" id="pos-back-btn" aria-label="Go back">${ICON.back}</button>
         <div class="pos-topbar-title">
           <h2>Closed orders</h2>
           <p>${esc(dayStr)} · ${completed.length} orders · ${money(totalSales)}${cancelled.length ? ` · ${cancelled.length} cancelled` : ''}</p>
@@ -2026,12 +2025,12 @@
     const paid = isOrderPaid(o);
     const count = orderItemCount(o.items);
 
-    return `<div class="pos-modal-overlay" id="pos-order-pop-overlay">
+    return `<div class="pos-modal-overlay" id="pos-order-pop-overlay" role="dialog" aria-modal="true" aria-label="Order details">
       <div class="pos-popcard-wrap">
         <div class="pos-popcard">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">
             <div style="display:flex;align-items:center;gap:6px">
-              <button type="button" class="pos-icon-btn" id="pos-pop-close" style="width:36px;height:36px">${ICON.back}</button>
+              <button type="button" class="pos-icon-btn" id="pos-pop-close" aria-label="Close" style="width:36px;height:36px">${ICON.back}</button>
               <div>
                 <h3 style="margin:0;font-size:19px;font-weight:800">#${no}</h3>
                 <div style="font-size:11.5px;color:var(--pos-muted)">${esc(orderTypeLabel(o))}${tk === 'dinein' ? ` · Table ${orderTableNo(o)}` : ''}</div>
@@ -2298,21 +2297,21 @@
       return '';
     }
     const displayOrderNo = orderNoOf(o);
-    return `<div class="pos-modal-overlay" id="pos-settlement-overlay">
+    return `<div class="pos-modal-overlay" id="pos-settlement-overlay" role="dialog" aria-modal="true" aria-labelledby="pos-settlement-title">
       <div class="pos-popcard-wrap">
         <div class="pos-popcard" style="max-width:320px">
           <div style="text-align:center;margin-bottom:16px">
-            <h3 style="margin:0 0 4px;font-size:18px;font-weight:800">Payment Method</h3>
+            <h3 id="pos-settlement-title" style="margin:0 0 4px;font-size:18px;font-weight:800">Payment Method</h3>
             <div style="font-size:13px;color:var(--pos-muted)">Select payment type for Order #${displayOrderNo}</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
-            <button type="button" class="pos-settlement-btn ${ui.settlementMethod === 'Cash' ? 'active' : ''}" data-settle-method="Cash" style="border:2px solid #d6d3d1;border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${ui.settlementMethod === 'Cash' ? 'var(--pos-red)' : 'transparent'};color:${ui.settlementMethod === 'Cash' ? '#fff' : 'var(--pos-ink)'};cursor:pointer">
+            <button type="button" class="pos-settlement-btn ${ui.settlementMethod === 'Cash' ? 'active' : ''}" data-settle-method="Cash" aria-pressed="${ui.settlementMethod === 'Cash' ? 'true' : 'false'}" style="border:2px solid #d6d3d1;border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${ui.settlementMethod === 'Cash' ? 'var(--pos-red)' : 'transparent'};color:${ui.settlementMethod === 'Cash' ? '#fff' : 'var(--pos-ink)'};cursor:pointer">
               💵 Cash
             </button>
-            <button type="button" class="pos-settlement-btn ${ui.settlementMethod === 'UPI' ? 'active' : ''}" data-settle-method="UPI" style="border:2px solid #d6d3d1;border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${ui.settlementMethod === 'UPI' ? 'var(--pos-red)' : 'transparent'};color:${ui.settlementMethod === 'UPI' ? '#fff' : 'var(--pos-ink)'};cursor:pointer">
+            <button type="button" class="pos-settlement-btn ${ui.settlementMethod === 'UPI' ? 'active' : ''}" data-settle-method="UPI" aria-pressed="${ui.settlementMethod === 'UPI' ? 'true' : 'false'}" style="border:2px solid #d6d3d1;border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${ui.settlementMethod === 'UPI' ? 'var(--pos-red)' : 'transparent'};color:${ui.settlementMethod === 'UPI' ? '#fff' : 'var(--pos-ink)'};cursor:pointer">
               📱 UPI
             </button>
-            <button type="button" class="pos-settlement-btn ${ui.settlementMethod === 'Card' ? 'active' : ''}" data-settle-method="Card" style="border:2px solid #d6d3d1;border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${ui.settlementMethod === 'Card' ? 'var(--pos-red)' : 'transparent'};color:${ui.settlementMethod === 'Card' ? '#fff' : 'var(--pos-ink)'};cursor:pointer">
+            <button type="button" class="pos-settlement-btn ${ui.settlementMethod === 'Card' ? 'active' : ''}" data-settle-method="Card" aria-pressed="${ui.settlementMethod === 'Card' ? 'true' : 'false'}" style="border:2px solid #d6d3d1;border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${ui.settlementMethod === 'Card' ? 'var(--pos-red)' : 'transparent'};color:${ui.settlementMethod === 'Card' ? '#fff' : 'var(--pos-ink)'};cursor:pointer">
               💳 Card <span style="font-size:12px;font-weight:600">${ui.settlementMethod === 'Card' ? '✓ Swiped' : ''}</span>
             </button>
           </div>

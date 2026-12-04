@@ -144,6 +144,28 @@
     return tableAreaOf(tableNo) === 'non-ac' ? 'Non-AC' : 'AC';
   }
 
+  function targetArea() {
+    const t = ui.menuTarget;
+    if (!t) return 'non-ac';
+    if (t.kind === 'table') return tableAreaOf(t.tableNo);
+    if (t.kind === 'order') {
+      const o = findOrderByNo(t.orderNo);
+      if (o) return tableAreaOf(orderTableNo(o));
+    }
+    return 'non-ac';
+  }
+
+  function variantPrices(variant, area) {
+    if (area === 'ac') {
+      return {
+        half: variant.acHalf ?? variant.half,
+        full: variant.acFull ?? variant.full,
+        price: variant.acPrice ?? variant.price,
+      };
+    }
+    return { half: variant.half, full: variant.full, price: variant.price };
+  }
+
   function activeOrdersOfType(typeKey) {
     return getOrders()
       .filter((o) => orderStatusOf(o) === 'active' && orderTypeKey(o) === typeKey)
@@ -1369,8 +1391,9 @@
                     const marks = variants.length
                       ? [...new Set(variants.map((v) => v.diet))].map((d) => DATA.foodMarkSvg(d)).join('')
                       : DATA.foodMarkSvg(m.diet || 'Veg');
+                    const area = targetArea();
                     const allPrices = variants.length
-                      ? variants.flatMap((v) => [v.half, v.full, v.price]).filter((p) => p != null).map(Number)
+                      ? variants.flatMap((v) => { const p = variantPrices(v, area); return [p.half, p.full, p.price]; }).filter((p) => p != null).map(Number)
                       : [m.prices?.half, m.prices?.full, m.price].filter((p) => p != null).map(Number);
                     const minPrice = allPrices.length ? Math.min(...allPrices) : 0;
                     const hasMultiple =
@@ -1473,16 +1496,18 @@
     const variants = Array.isArray(item.variants) && item.variants.length ? item.variants : [{ key: 'regular', label: '', diet: item.diet || 'Veg', price: item.price }];
     const variant = variants.find((v) => v.key === variantKey) || variants[0];
     const showTypes = variants.some((v) => v.label) && !item.hideVariantSelector;
-    const hasHalf = variant.half != null;
-    const hasFull = variant.full != null;
+    const area = targetArea();
+    const vp = variantPrices(variant, area);
+    const hasHalf = vp.half != null;
+    const hasFull = vp.full != null;
     const showSizes = hasHalf || hasFull;
     const activeSize = showSizes ? (size === 'half' && hasHalf ? 'half' : hasFull ? 'full' : 'half') : 'regular';
     const unitPrice =
       activeSize === 'half'
-        ? Number(variant.half)
+        ? Number(vp.half)
         : activeSize === 'full'
-        ? Number(variant.full)
-        : Number(variant.price ?? item.price ?? 0);
+        ? Number(vp.full)
+        : Number(vp.price ?? item.price ?? 0);
 
     const displayTitle =
       variant.label && !item.hideVariantSelector && !String(item.name || '').toLowerCase().includes(variant.label.toLowerCase())
@@ -1494,7 +1519,7 @@
       <div class="pos-sheet-card">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0 12px 0;border-bottom:1px solid var(--pos-border)">
           <div style="display:flex;align-items:center;gap:8px">
-            ${DATA.foodMarkSvg(variant.diet || 'Veg')}
+            ${item.priceTitle ? '' : DATA.foodMarkSvg(variant.diet || 'Veg')}
             <h3 style="margin:0;font-size:18px;font-weight:700">${esc(displayTitle)}</h3>
           </div>
           <button type="button" class="pos-dish-close" id="pos-dish-close" aria-label="Close" style="border:0;background:0;font-size:24px;cursor:pointer;color:var(--pos-muted)">✕</button>
@@ -1527,8 +1552,8 @@
           showSizes
             ? `<div class="pos-opt-label">SIZE</div>
                <div class="pos-pill-row">
-                 ${hasHalf ? `<button type="button" class="pos-choice-pill ${activeSize === 'half' ? 'active' : ''}" data-pick-size="half">Half ₹${Number(variant.half)}</button>` : ''}
-                 ${hasFull ? `<button type="button" class="pos-choice-pill ${activeSize === 'full' ? 'active' : ''}" data-pick-size="full">Full ₹${Number(variant.full)}</button>` : ''}
+                 ${hasHalf ? `<button type="button" class="pos-choice-pill ${activeSize === 'half' ? 'active' : ''}" data-pick-size="half">Half ₹${Number(vp.half)}</button>` : ''}
+                 ${hasFull ? `<button type="button" class="pos-choice-pill ${activeSize === 'full' ? 'active' : ''}" data-pick-size="full">Full ₹${Number(vp.full)}</button>` : ''}
                </div>`
             : ''
         }
@@ -2254,15 +2279,17 @@
         const variants = Array.isArray(item.variants) && item.variants.length ? item.variants : [{ key: 'regular', label: '', diet: item.diet || 'Veg', price: item.price }];
         const variant = variants.find((v) => v.key === variantKey) || variants[0];
         const styleOpt = item.styles ? STYLE_OPTIONS.find((s) => s.key === style) || STYLE_OPTIONS[0] : null;
-        const hasHalf = variant.half != null;
-        const hasFull = variant.full != null;
+        const area = targetArea();
+        const vp = variantPrices(variant, area);
+        const hasHalf = vp.half != null;
+        const hasFull = vp.full != null;
         const activeSize = hasHalf || hasFull ? (size === 'half' && hasHalf ? 'half' : hasFull ? 'full' : 'half') : 'regular';
         const price =
           activeSize === 'half'
-            ? Number(variant.half)
+            ? Number(vp.half)
             : activeSize === 'full'
-            ? Number(variant.full)
-            : Number(variant.price ?? item.price ?? 0);
+            ? Number(vp.full)
+            : Number(vp.price ?? item.price ?? 0);
 
         const billPrefix = variant.label === 'Chicken' ? 'Ch.' : variant.label;
         const baseBillName =

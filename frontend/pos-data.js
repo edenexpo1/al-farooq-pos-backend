@@ -9,12 +9,20 @@
       half: v.half ?? null,
       full: v.full ?? null,
       price: v.price ?? null,
+      acHalf: v.acHalf ?? null,
+      acFull: v.acFull ?? null,
+      acPrice: v.acPrice ?? null,
     }));
     const allPrices = list
       .flatMap((v) => [v.half, v.full, v.price])
       .filter((x) => x != null)
       .map(Number);
     const minPrice = allPrices.length ? Math.min(...allPrices) : 0;
+    const allAcPrices = list
+      .flatMap((v) => [v.acHalf ?? v.half, v.acFull ?? v.full, v.acPrice ?? v.price])
+      .filter((x) => x != null)
+      .map(Number);
+    const minAcPrice = allAcPrices.length ? Math.min(...allAcPrices) : minPrice;
     const first = list[0] || {};
     const prices =
       list.length === 1 && (first.half != null || first.full != null)
@@ -26,6 +34,7 @@
       category,
       diet: list.every((v) => v.diet === 'Veg') ? 'Veg' : 'Non-Veg',
       price: minPrice,
+      acPrice: minAcPrice,
       prices,
       variants: list,
       available: true,
@@ -34,23 +43,23 @@
     };
   };
 
-  const V = (half, full = half * 2) => ({ key: 'veg', label: 'Veg', diet: 'Veg', half, full });
-  const E = (half, full = half * 2) => ({ key: 'egg', label: 'Egg', diet: 'Egg', half, full });
-  const C = (half, full = half * 2) => ({ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half, full });
-  const P = (half, full = half * 2) => ({ key: 'veg', label: 'Paneer', diet: 'Veg', half, full });
-  const one = (variant, price) => ({ ...variant, half: null, full: null, price });
+  const V = (half, full = half * 2, acHalf = half + 10, acFull = acHalf * 2) => ({ key: 'veg', label: 'Veg', diet: 'Veg', half, full, acHalf, acFull });
+  const E = (half, full = half * 2, acHalf = half + 10, acFull = acHalf * 2) => ({ key: 'egg', label: 'Egg', diet: 'Egg', half, full, acHalf, acFull });
+  const C = (half, full = half * 2, acHalf = half + 10, acFull = acHalf * 2) => ({ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half, full, acHalf, acFull });
+  const P = (half, full = half * 2, acHalf = half + 10, acFull = acHalf * 2) => ({ key: 'veg', label: 'Paneer', diet: 'Veg', half, full, acHalf, acFull });
+  const one = (variant, price, acPrice = price + 10) => ({ ...variant, half: null, full: null, price, acPrice });
   const DRY_GRAVY = { styles: true };
   const DRINK = { hideVariantSelector: true, priceTitle: true };
   // Bump when DEFAULT_MENU changes so saved menus pick up the new built-in dishes.
-  const MENU_REV = 2;
+  const MENU_REV = 3;
 
   const DEFAULT_MENU = [
-    posDish('AF001', 'Fried Rice', 'Rice', [V(100), E(110), C(110)]),
+    posDish('AF001', 'Fried Rice', 'Rice', [V(100, 200, 120, 240), E(110, 220, 120, 240), C(110, 220, 120, 240)]),
     posDish('AF002', 'Schezwan Fried Rice', 'Rice', [V(120), C(140)]),
     posDish('AF005', 'Singapore Fried Rice', 'Rice', [V(120), C(140)]),
     posDish('AF004', 'Hong Kong Fried Rice', 'Rice', [V(120), C(140)]),
     posDish('AF057', 'White Fried Rice', 'Rice', [V(120), C(140)]),
-    posDish('AF007', 'Combo Rice', 'Rice', [C(120)]),
+    posDish('AF007', 'Combo Rice', 'Rice', [C(120, 240, 140, 280)]),
     posDish('AF008', 'Manchurian Rice', 'Rice', [V(130), C(160)]),
     posDish('AF003', 'Triple Schezwan Rice', 'Rice', [V(140), C(170)]),
     posDish('AF006', 'Burnt Garlic Fried Rice', 'Rice', [V(110), C(130)]),
@@ -91,8 +100,8 @@
     posDish('AF052', 'Chinese Chopsuey', 'Chopsuey', [V(150), C(170)]),
     posDish('AF053', 'Schezwan Chopsuey', 'Chopsuey', [V(170), C(190)]),
 
-    posDish('AF054', 'Spring Roll', 'Spring Roll', [one(V(0), 200), one(E(0), 240), one(C(0), 240)]),
-    posDish('AF055', 'Schezwan Roll', 'Spring Roll', [one(V(0), 200), one(C(0), 240)]),
+    posDish('AF054', 'Spring Roll', 'Spring Roll', [one(V(0), 200, 220), one(E(0), 240, 300), one(C(0), 240, 300)]),
+    posDish('AF055', 'Schezwan Roll', 'Spring Roll', [one(V(0), 200, 220), one(C(0), 240, 260)]),
 
     posDish('AF025', 'Tandoori Kepsa', 'Kepsa', [C(800)]),
     posDish('AF026', 'Lollypop Kepsa', 'Kepsa', [C(800)]),
@@ -100,18 +109,18 @@
     posDish('AF028', 'Singapore Special Kepsa', 'Kepsa', [C(900)]),
     posDish('AF056', 'Schezwan Special Kepsa', 'Kepsa', [C(900)]),
 
-    posDish('AF029', 'Cold Drink (₹10)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 10 }], DRINK),
-    posDish('AF030', 'Cold Drink (₹20)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 20 }], DRINK),
-    posDish('AF031', 'Cold Drink (₹30)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 30 }], DRINK),
-    posDish('AF032', 'Cold Drink (₹40)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 40 }], DRINK),
-    posDish('AF034', 'Fried Noodles', 'Extras', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 20 }], { hideVariantSelector: true }),
-    posDish('AF035', 'Schezwan Chutney', 'Extras', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 20 }], { hideVariantSelector: true }),
-    posDish('AF036', 'Boiled Egg', 'Extras', [{ key: 'egg', label: 'Egg', diet: 'Egg', price: 20 }], { hideVariantSelector: true }),
-    posDish('AF037', 'Single Omelette', 'Extras', [{ key: 'egg', label: 'Egg', diet: 'Egg', price: 30 }], { hideVariantSelector: true }),
-    posDish('AF038', 'Double Omelette', 'Extras', [{ key: 'egg', label: 'Egg', diet: 'Egg', price: 50 }], { hideVariantSelector: true }),
-    posDish('AF039', 'Extra Gravy', 'Extras', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 40 }], { hideVariantSelector: true }),
-    posDish('AF041', 'Water (₹10)', 'Water', [{ key: 'regular', label: '', diet: 'Veg', price: 10 }], DRINK),
-    posDish('AF040', 'Water (₹20)', 'Water', [{ key: 'regular', label: '', diet: 'Veg', price: 20 }], DRINK),
+    posDish('AF029', 'Cold Drink (₹10)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 10, acPrice: 10 }], DRINK),
+    posDish('AF030', 'Cold Drink (₹20)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 20, acPrice: 20 }], DRINK),
+    posDish('AF031', 'Cold Drink (₹30)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 30, acPrice: 30 }], DRINK),
+    posDish('AF032', 'Cold Drink (₹40)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 40, acPrice: 40 }], DRINK),
+    posDish('AF034', 'Fried Noodles', 'Extras', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 20, acPrice: 20 }], { hideVariantSelector: true }),
+    posDish('AF035', 'Schezwan Chutney', 'Extras', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 20, acPrice: 20 }], { hideVariantSelector: true }),
+    posDish('AF036', 'Boiled Egg', 'Extras', [{ key: 'egg', label: 'Egg', diet: 'Egg', price: 20, acPrice: 20 }], { hideVariantSelector: true }),
+    posDish('AF037', 'Single Omelette', 'Extras', [{ key: 'egg', label: 'Egg', diet: 'Egg', price: 30, acPrice: 30 }], { hideVariantSelector: true }),
+    posDish('AF038', 'Double Omelette', 'Extras', [{ key: 'egg', label: 'Egg', diet: 'Egg', price: 50, acPrice: 50 }], { hideVariantSelector: true }),
+    posDish('AF039', 'Extra Gravy', 'Extras', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 40, acPrice: 40 }], { hideVariantSelector: true }),
+    posDish('AF041', 'Water (₹10)', 'Water', [{ key: 'regular', label: '', diet: 'Veg', price: 10, acPrice: 10 }], DRINK),
+    posDish('AF040', 'Water (₹20)', 'Water', [{ key: 'regular', label: '', diet: 'Veg', price: 20, acPrice: 20 }], DRINK),
   ];
 
   const CATEGORY_ORDER = [

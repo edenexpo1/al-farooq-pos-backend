@@ -1878,13 +1878,6 @@
     const extrasTotal = extras.reduce((s, c) => s + Number(c.amount || 0), 0);
     const subtotal = orderSubtotal(o.items);
 
-    const QUICK_CHARGES = [
-      { label: 'AC Charge', amount: 20 },
-      { label: 'Packaging', amount: 10 },
-      { label: 'Service', amount: 15 },
-      { label: 'Extra Sauce', amount: 5 },
-    ];
-
     frame.innerHTML = `
       <header class="pos-topbar">
         <button type="button" class="pos-icon-btn" id="pos-bill-close" aria-label="Close">✕</button>
@@ -1961,20 +1954,8 @@
         ${!isOrderPaid(o) ? `
         <!-- Extra Charges Panel (unpaid only) -->
         <div style="margin-top:12px;background:var(--pos-card);border-radius:16px;padding:14px;box-shadow:var(--pos-shadow)">
-          <div style="font-size:13px;font-weight:800;margin-bottom:10px">+ Extra Charges</div>
-          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px">
-            ${QUICK_CHARGES.map(q =>
-              `<button type="button" class="pos-quick-charge-btn" data-quick-label="${esc(q.label)}" data-quick-amount="${q.amount}"
-                style="border:1.5px solid var(--pos-border);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;background:var(--pos-bg);cursor:pointer">
-                ${esc(q.label)} +₹${q.amount}
-              </button>`
-            ).join('')}
-            <button type="button" id="pos-custom-charge-toggle"
-              style="border:1.5px solid var(--pos-border);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;background:var(--pos-bg);cursor:pointer;color:var(--pos-muted)">
-              + Custom
-            </button>
-          </div>
-          <div id="pos-custom-charge-fields" style="display:none;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--pos-border)">
+          <div style="font-size:13px;font-weight:800;margin-bottom:10px">+ Add Charge</div>
+          <div style="display:flex;gap:8px;align-items:center">
             <input id="pos-extra-label" type="text" placeholder="Label (e.g. AC Charge)" maxlength="40"
               style="flex:1;padding:9px 12px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:13px;background:var(--pos-bg);color:var(--pos-ink)">
             <input id="pos-extra-amount" type="number" placeholder="₹" min="1" max="9999"
@@ -2012,32 +1993,16 @@
       render();
     };
 
-    // Quick charge buttons
-    frame.querySelectorAll('.pos-quick-charge-btn').forEach(btn => {
-      btn.onclick = () => addExtraCharge(btn.dataset.quickLabel, btn.dataset.quickAmount);
-    });
-
-    // Custom charge toggle
-    const customToggle = frame.querySelector('#pos-custom-charge-toggle');
-    const customFields = frame.querySelector('#pos-custom-charge-fields');
-    if (customToggle && customFields) {
-      customToggle.onclick = () => {
-        const isHidden = customFields.style.display === 'none';
-        customFields.style.display = isHidden ? 'flex' : 'none';
-        customToggle.style.background = isHidden ? 'var(--pos-red-soft)' : 'var(--pos-bg)';
-        customToggle.style.color = isHidden ? 'var(--pos-red)' : 'var(--pos-muted)';
-        if (isHidden) frame.querySelector('#pos-extra-label')?.focus();
-      };
-    }
-
-    // Manual add button (only present for unpaid bills)
+    // Add charge button (only present for unpaid bills)
     const extraAddBtn = frame.querySelector('#pos-extra-add');
+    const extraLabelInput = frame.querySelector('#pos-extra-label');
     if (extraAddBtn) {
       extraAddBtn.onclick = () => {
-        const label = frame.querySelector('#pos-extra-label').value;
+        const label = extraLabelInput.value;
         const amount = frame.querySelector('#pos-extra-amount').value;
         addExtraCharge(label, amount);
       };
+      if (extraLabelInput) extraLabelInput.focus();
     }
 
     // Remove charge buttons

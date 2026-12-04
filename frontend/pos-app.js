@@ -1864,7 +1864,8 @@
           <p style="text-align:center;color:var(--pos-muted);font-size:12px;margin:12px 0 0">${esc(DATA.RESTAURANT.footer)}</p>
         </div>
 
-        <!-- Extra Charges Panel -->
+        ${!isOrderPaid(o) ? `
+        <!-- Extra Charges Panel (unpaid only) -->
         <div style="margin-top:12px;background:var(--pos-card);border-radius:16px;padding:14px;box-shadow:var(--pos-shadow)">
           <div style="font-size:13px;font-weight:800;margin-bottom:10px">+ Extra Charges</div>
           <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px">
@@ -1884,6 +1885,7 @@
               style="padding:9px 14px;background:var(--pos-red);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">Add</button>
           </div>
         </div>
+        ` : ''}
       </div>
       <div class="pos-footer-bar">
         ${isOrderPaid(o)

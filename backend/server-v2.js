@@ -14,7 +14,7 @@ if(process.env.CLOUDINARY_CLOUD_NAME&&process.env.CLOUDINARY_API_KEY&&process.en
 const mongo=new MongoClient(process.env.MONGODB_URI);
 let db,restaurants,states,staffAccounts,securityLimits,sessions;
 app.use(helmet({
-  contentSecurityPolicy:{directives:{defaultSrc:["'self'"],baseUri:["'self'"],objectSrc:["'none'"],frameAncestors:["'none'"]}},
+  contentSecurityPolicy:{directives:{defaultSrc:["'self'"],baseUri:["'self'"],objectSrc:["'none'"],frameAncestors:["'none'"],styleSrc:["'self'","'unsafe-inline'","https://fonts.googleapis.com"],scriptSrc:["'self'"],imgSrc:["'self'","data:","https:"]}},
   hsts:{maxAge:63072000,includeSubDomains:true,preload:true},
   crossOriginEmbedderPolicy:false,
   crossOriginOpenerPolicy:{policy:'same-origin-allow-popups'}

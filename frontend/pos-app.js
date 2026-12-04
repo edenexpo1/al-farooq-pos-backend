@@ -282,13 +282,16 @@
 
   function recalcOrderTotals(o) {
     const sub = orderSubtotal(o.items);
+    const extras = Array.isArray(o.extraCharges)
+      ? o.extraCharges.reduce((s, c) => s + Number(c.amount || 0), 0)
+      : 0;
     o.subtotal = sub;
     o.discount = 0;
     o.discountType = 'amount';
     o.taxRate = 0;
     o.taxAmount = 0;
-    o.total = sub;
-    o.amountPaid = isOrderPaid(o) ? sub : 0;
+    o.total = sub + extras;
+    o.amountPaid = isOrderPaid(o) ? o.total : 0;
   }
 
   async function saveState() {
@@ -409,6 +412,20 @@
         </tr>`
       )
       .join('');
+    const extraCharges = Array.isArray(o.extraCharges) && o.extraCharges.length
+      ? o.extraCharges
+      : [];
+    const extrasTotal = extraCharges.reduce((s, c) => s + Number(c.amount || 0), 0);
+    const subtotal = orderSubtotal(o.items);
+    const extrasBlock = extraCharges.length
+      ? `<div style="border-top:1px dashed #999;padding:6px 0 2px">
+          <div style="font-size:9px;color:#666;letter-spacing:.06em;margin-bottom:4px">EXTRAS</div>
+          ${extraCharges.map(c => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0"><span>${esc(c.label)}</span><span>₹${Number(c.amount)}</span></div>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#666;padding:2px 0 6px;border-bottom:1px dashed #999">
+          <span>Subtotal</span><span>₹${subtotal}</span>
+        </div>`
+      : '';
     const custBlock =
       typeKey === 'delivery' && (o.customer || o.customerPhone || o.address)
         ? `<div class="cust">
@@ -441,6 +458,7 @@
       <div class="meta"><div><b>Order #${no}</b><div style="font-size:10px;color:#666">${esc(dt)}</div></div><span class="badge">${esc(typeBadge)}</span></div>
       ${custBlock}
       <table><thead><tr><th>QTY</th><th>ITEM</th><th>AMT</th></tr></thead><tbody>${rows}</tbody></table>
+      ${extrasBlock}
       <div class="tot"><span>TOTAL</span><span>${money(o.total)}</span></div>
       <p class="thanks">${esc(DATA.RESTAURANT.footer)}</p>
       <script>window.onload=()=>window.print()</script>
@@ -1736,6 +1754,7 @@
       goHome();
       return;
     }
+    if (!Array.isArray(o.extraCharges)) o.extraCharges = [];
     const no = orderNoOf(o);
     const tk = orderTypeKey(o);
     const tNo = orderTableNo(o);
@@ -1756,6 +1775,17 @@
       hour: 'numeric',
       minute: '2-digit',
     });
+
+    const extras = o.extraCharges;
+    const extrasTotal = extras.reduce((s, c) => s + Number(c.amount || 0), 0);
+    const subtotal = orderSubtotal(o.items);
+
+    const QUICK_CHARGES = [
+      { label: 'AC Charge', amount: 20 },
+      { label: 'Packaging', amount: 10 },
+      { label: 'Service', amount: 15 },
+      { label: 'Extra Sauce', amount: 5 },
+    ];
 
     frame.innerHTML = `
       <header class="pos-topbar">
@@ -1807,11 +1837,49 @@
                 .join('')}
             </tbody>
           </table>
+
+          ${extrasTotal > 0 ? `
+          <div style="border-top:1px dashed #d6d3d1;padding:8px 0 4px">
+            <div style="font-size:9.5px;font-weight:700;color:var(--pos-muted);letter-spacing:.06em;margin-bottom:6px">EXTRAS</div>
+            ${extras.map((c, i) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:3px 0;font-size:13px">
+                <span>${esc(c.label)}</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span>₹${Number(c.amount)}</span>
+                  <button type="button" data-remove-extra="${i}" style="background:none;border:none;color:#ef4444;font-size:16px;cursor:pointer;padding:0;line-height:1">×</button>
+                </div>
+              </div>`).join('')}
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0 8px;font-size:12.5px;color:var(--pos-muted);border-bottom:1px dashed #d6d3d1">
+            <span>Subtotal</span><span>₹${subtotal}</span>
+          </div>` : ''}
+
           <div class="pos-receipt-total">
             <span style="font-size:14px;font-weight:700;color:var(--pos-muted)">TOTAL</span>
             <strong>${money(o.total)}</strong>
           </div>
           <p style="text-align:center;color:var(--pos-muted);font-size:12px;margin:12px 0 0">${esc(DATA.RESTAURANT.footer)}</p>
+        </div>
+
+        <!-- Extra Charges Panel -->
+        <div style="margin-top:12px;background:var(--pos-card);border-radius:16px;padding:14px;box-shadow:var(--pos-shadow)">
+          <div style="font-size:13px;font-weight:800;margin-bottom:10px">+ Extra Charges</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px">
+            ${QUICK_CHARGES.map(q =>
+              `<button type="button" class="pos-quick-charge-btn" data-quick-label="${esc(q.label)}" data-quick-amount="${q.amount}"
+                style="border:1.5px solid var(--pos-border);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;background:var(--pos-bg);cursor:pointer">
+                ${esc(q.label)} +₹${q.amount}
+              </button>`
+            ).join('')}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="pos-extra-label" type="text" placeholder="Label (e.g. AC Charge)" maxlength="40"
+              style="flex:1;padding:9px 12px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:13px;background:var(--pos-bg);color:var(--pos-ink)">
+            <input id="pos-extra-amount" type="number" placeholder="₹" min="1" max="9999"
+              style="width:72px;padding:9px 10px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:13px;background:var(--pos-bg);color:var(--pos-ink);text-align:center">
+            <button type="button" id="pos-extra-add"
+              style="padding:9px 14px;background:var(--pos-red);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">Add</button>
+          </div>
         </div>
       </div>
       <div class="pos-footer-bar">
@@ -1821,6 +1889,40 @@
         </div>
       </div>
     `;
+
+    const addExtraCharge = async (label, amount) => {
+      label = String(label).trim();
+      amount = Number(amount);
+      if (!label || !amount || amount <= 0) return;
+      o.extraCharges.push({ label, amount });
+      recalcOrderTotals(o);
+      await saveState();
+      ui.billFresh = false;
+      render();
+    };
+
+    // Quick charge buttons
+    frame.querySelectorAll('.pos-quick-charge-btn').forEach(btn => {
+      btn.onclick = () => addExtraCharge(btn.dataset.quickLabel, btn.dataset.quickAmount);
+    });
+
+    // Manual add button
+    frame.querySelector('#pos-extra-add').onclick = () => {
+      const label = frame.querySelector('#pos-extra-label').value;
+      const amount = frame.querySelector('#pos-extra-amount').value;
+      addExtraCharge(label, amount);
+    };
+
+    // Remove charge buttons
+    frame.querySelectorAll('[data-remove-extra]').forEach(btn => {
+      btn.onclick = async () => {
+        o.extraCharges.splice(Number(btn.dataset.removeExtra), 1);
+        recalcOrderTotals(o);
+        await saveState();
+        ui.billFresh = false;
+        render();
+      };
+    });
 
     const finishBill = () => {
       if (tk === 'dinein') {

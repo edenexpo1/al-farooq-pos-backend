@@ -2423,8 +2423,11 @@
     if (!ctx) return;
     document.body.classList.add('pos-active');
     const app = ctx.app;
-    app.innerHTML = `<div class="pos-shell"><div class="pos-frame" id="pos-frame"></div>${renderChooserModal()}${renderDishModal()}${renderOrderPopup()}${renderSettlementModal()}</div>`;
-    const frame = app.querySelector('#pos-frame');
+    const existingFrame = app.querySelector('#pos-frame');
+
+    const doRender = () => {
+      app.innerHTML = `<div class="pos-shell"><div class="pos-frame" id="pos-frame"></div>${renderChooserModal()}${renderDishModal()}${renderOrderPopup()}${renderSettlementModal()}</div>`;
+      const frame = app.querySelector('#pos-frame');
 
     if (ui.route === 'home') renderHome(frame);
     else if (ui.route === 'orders') renderOrdersHub(frame);
@@ -2437,40 +2440,49 @@
     else if (ui.route === 'closed') renderClosedOrders(frame);
     else renderHome(frame);
 
-    bindOverlays(app);
+      bindOverlays(app);
 
-    // Settlement modal bindings
-    const settlementOverlay = app.querySelector('#pos-settlement-overlay');
-    if (settlementOverlay) {
-      settlementOverlay.querySelectorAll('[data-settle-method]').forEach((btn) => {
-        btn.onclick = () => {
-          ui.settlementMethod = btn.dataset.settleMethod;
-          render();
+      // Settlement modal bindings
+      const settlementOverlay = app.querySelector('#pos-settlement-overlay');
+      if (settlementOverlay) {
+        settlementOverlay.querySelectorAll('[data-settle-method]').forEach((btn) => {
+          btn.onclick = () => {
+            ui.settlementMethod = btn.dataset.settleMethod;
+            render();
+          };
+        });
+        settlementOverlay.querySelector('#pos-settlement-confirm').onclick = async () => {
+          const o = findOrderByNo(ui.settlementOrderNo);
+          if (o) {
+            o.paid = true;
+            o.payment = 'Paid';
+            o.paymentMethod = ui.settlementMethod;
+            o.amountPaid = Number(o.total || 0);
+            o.posStatus = 'closed';
+            o.status = 'Served';
+            o.closedAt = new Date().toISOString();
+            await saveState();
+            const paidNo = orderNoOf(o);
+            ui.settlementOrderNo = null;
+            ui.settlementMethod = 'Cash';
+            // Stay on bill screen and re-render as receipt
+            navigate('bill', { orderNo: paidNo, billFresh: false }, false);
+          }
         };
-      });
-      settlementOverlay.querySelector('#pos-settlement-confirm').onclick = async () => {
-        const o = findOrderByNo(ui.settlementOrderNo);
-        if (o) {
-          o.paid = true;
-          o.payment = 'Paid';
-          o.paymentMethod = ui.settlementMethod;
-          o.amountPaid = Number(o.total || 0);
-          o.posStatus = 'closed';
-          o.status = 'Served';
-          o.closedAt = new Date().toISOString();
-          await saveState();
-          const paidNo = orderNoOf(o);
+        settlementOverlay.querySelector('#pos-settlement-cancel').onclick = () => {
           ui.settlementOrderNo = null;
           ui.settlementMethod = 'Cash';
-          // Stay on bill screen and re-render as receipt
-          navigate('bill', { orderNo: paidNo, billFresh: false }, false);
-        }
-      };
-      settlementOverlay.querySelector('#pos-settlement-cancel').onclick = () => {
-        ui.settlementOrderNo = null;
-        ui.settlementMethod = 'Cash';
-        render();
-      };
+          render();
+        };
+      }
+    };
+
+    // If we're navigating (not initial load), fade out first
+    if (existingFrame) {
+      existingFrame.classList.add('fading-out');
+      setTimeout(doRender, 200);
+    } else {
+      doRender();
     }
   }
 

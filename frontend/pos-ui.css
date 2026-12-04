@@ -49,6 +49,21 @@ body.pos-active textarea {
   font-family: inherit;
 }
 
+/* Page transition animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pos-frame {
+  animation: fadeIn 0.3s ease-out;
+  transition: opacity 0.2s ease-out;
+}
+
+.pos-frame.fading-out {
+  opacity: 0;
+}
+
 /* Keep Login crisp and matched to Al-Farooq POS palette */
 .login {
   min-height: 100dvh;

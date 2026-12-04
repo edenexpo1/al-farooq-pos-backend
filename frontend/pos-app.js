@@ -1916,8 +1916,12 @@
                 ${esc(q.label)} +₹${q.amount}
               </button>`
             ).join('')}
+            <button type="button" id="pos-custom-charge-toggle"
+              style="border:1.5px solid var(--pos-border);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;background:var(--pos-bg);cursor:pointer;color:var(--pos-muted)">
+              + Custom
+            </button>
           </div>
-          <div style="display:flex;gap:8px;align-items:center">
+          <div id="pos-custom-charge-fields" style="display:none;display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--pos-border)">
             <input id="pos-extra-label" type="text" placeholder="Label (e.g. AC Charge)" maxlength="40"
               style="flex:1;padding:9px 12px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:13px;background:var(--pos-bg);color:var(--pos-ink)">
             <input id="pos-extra-amount" type="number" placeholder="₹" min="1" max="9999"
@@ -1959,6 +1963,19 @@
     frame.querySelectorAll('.pos-quick-charge-btn').forEach(btn => {
       btn.onclick = () => addExtraCharge(btn.dataset.quickLabel, btn.dataset.quickAmount);
     });
+
+    // Custom charge toggle
+    const customToggle = frame.querySelector('#pos-custom-charge-toggle');
+    const customFields = frame.querySelector('#pos-custom-charge-fields');
+    if (customToggle && customFields) {
+      customToggle.onclick = () => {
+        const isHidden = customFields.style.display === 'none';
+        customFields.style.display = isHidden ? 'flex' : 'none';
+        customToggle.style.background = isHidden ? 'var(--pos-red-soft)' : 'var(--pos-bg)';
+        customToggle.style.color = isHidden ? 'var(--pos-red)' : 'var(--pos-muted)';
+        if (isHidden) frame.querySelector('#pos-extra-label')?.focus();
+      };
+    }
 
     // Manual add button
     frame.querySelector('#pos-extra-add').onclick = () => {

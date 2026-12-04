@@ -1948,23 +1948,22 @@
             <span style="font-size:14px;font-weight:700;color:var(--pos-muted)">TOTAL</span>
             <strong>${money(o.total)}</strong>
           </div>
+
+          ${!isOrderPaid(o) ? `
+          <div style="border-top:1px dashed #d6d3d1;padding:8px 0 4px;margin-top:8px">
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+              <input id="pos-extra-label" type="text" placeholder="Label" maxlength="40"
+                style="flex:1;padding:6px 8px;border:1px solid var(--pos-border);border-radius:6px;font-size:12px;background:transparent;color:var(--pos-ink)">
+              <input id="pos-extra-amount" type="number" placeholder="₹" min="1" max="9999"
+                style="width:60px;padding:6px 6px;border:1px solid var(--pos-border);border-radius:6px;font-size:12px;background:transparent;color:var(--pos-ink);text-align:center">
+              <button type="button" id="pos-extra-add"
+                style="padding:6px 10px;background:var(--pos-red);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">+ Add</button>
+            </div>
+          </div>
+          ` : ''}
+
           <p style="text-align:center;color:var(--pos-muted);font-size:12px;margin:12px 0 0">${esc(DATA.RESTAURANT.footer)}</p>
         </div>
-
-        ${!isOrderPaid(o) ? `
-        <!-- Extra Charges Panel (unpaid only) -->
-        <div style="margin-top:12px;background:var(--pos-card);border-radius:16px;padding:14px;box-shadow:var(--pos-shadow)">
-          <div style="font-size:13px;font-weight:800;margin-bottom:10px">+ Add Charge</div>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input id="pos-extra-label" type="text" placeholder="Label (e.g. AC Charge)" maxlength="40"
-              style="flex:1;padding:9px 12px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:13px;background:var(--pos-bg);color:var(--pos-ink)">
-            <input id="pos-extra-amount" type="number" placeholder="₹" min="1" max="9999"
-              style="width:72px;padding:9px 10px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:13px;background:var(--pos-bg);color:var(--pos-ink);text-align:center">
-            <button type="button" id="pos-extra-add"
-              style="padding:9px 14px;background:var(--pos-red);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">Add</button>
-          </div>
-        </div>
-        ` : ''}
       </div>
       <div class="pos-footer-bar">
         ${isOrderPaid(o)

@@ -2,11 +2,15 @@ require('dotenv').config();
 const express=require('express'),cors=require('cors'),helmet=require('helmet'),jwt=require('jsonwebtoken'),bcrypt=require('bcryptjs'),{MongoClient}=require('mongodb'),crypto=require('crypto'),net=require('net');
 const QRCode=require('qrcode');
 const mongoSanitize=require('express-mongo-sanitize');
+const cloudinary=require('cloudinary').v2;
+const multer=require('multer');
+const {Readable}=require('stream');
 const app=express(),required=['MONGODB_URI','JWT_SECRET','PLATFORM_ADMIN_EMAIL','PLATFORM_ADMIN_PASSWORD','FRONTEND_ORIGIN'];
 for(const k of required)if(!process.env[k]){console.error(`Missing environment variable: ${k}`);process.exit(1)}
 if(process.env.JWT_SECRET.length<32){console.error('JWT_SECRET must be at least 32 characters.');process.exit(1)}
 const allowedOrigins=process.env.FRONTEND_ORIGIN.split(',').map(x=>x.trim()).filter(Boolean);
 if(!allowedOrigins.length||allowedOrigins.includes('*')||allowedOrigins.some(x=>{try{const u=new URL(x);return u.origin!==x||u.username||u.password||(u.protocol!=='https:'&&!(process.env.NODE_ENV!=='production'&&u.hostname==='localhost'))}catch{return true}})){console.error('FRONTEND_ORIGIN must contain exact HTTPS origins (wildcards and URL paths are not allowed).');process.exit(1)}
+if(process.env.CLOUDINARY_CLOUD_NAME&&process.env.CLOUDINARY_API_KEY&&process.env.CLOUDINARY_API_SECRET){cloudinary.config({cloud_name:process.env.CLOUDINARY_CLOUD_NAME,api_key:process.env.CLOUDINARY_API_KEY,api_secret:process.env.CLOUDINARY_API_SECRET})}
 const mongo=new MongoClient(process.env.MONGODB_URI);
 let db,restaurants,states,staffAccounts,securityLimits,sessions;
 app.use(helmet({
@@ -108,6 +112,8 @@ async function init(){
 async function createSession(claims){const sid=crypto.randomUUID(),expiresAt=new Date(Date.now()+12*60*60*1000);await sessions.insertOne({id:sid,role:claims.role,sub:claims.sub,restaurantId:claims.restaurantId||null,staffId:claims.staffId||null,expiresAt,createdAt:new Date()});return jwt.sign({...claims,sid},process.env.JWT_SECRET,{expiresIn:'12h'})}
 function auth(req,res,next){(async()=>{const h=req.headers.authorization||'';if(!h.startsWith('Bearer '))throw Error();req.user=jwt.verify(h.slice(7),process.env.JWT_SECRET);if(!req.user.sid)throw Error();const session=await sessions.findOne({id:req.user.sid,expiresAt:{$gt:new Date()}});if(!session||session.role!==req.user.role||session.sub!==req.user.sub||session.restaurantId!==(req.user.restaurantId||null)||session.staffId!==(req.user.staffId||null))throw Error();if(req.user.role==='platform_admin'){const setting=await platformSettings.findOne({_id:'platform-admin'},{projection:{tokenVersion:1}});if(Number(req.user.ver||0)!==Number(setting?.tokenVersion||0))throw Error()}next()})().catch(()=>res.status(401).json({error:'Your sign-in expired. Please sign in again.'}))}
 app.post('/api/auth/logout',auth,async(req,res)=>{await sessions.deleteOne({id:req.user.sid});res.json({ok:true})});
+const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024},fileFilter:(req,file,cb)=>{const allowed=['image/jpeg','image/png','image/webp','image/gif'];cb(allowed.includes(file.mimetype)?null:new Error('Invalid file type'),allowed.includes(file.mimetype))}});
+app.post('/api/upload',auth,requireRole('restaurant_admin','restaurant_staff'),upload.single('image'),async(req,res)=>{if(!process.env.CLOUDINARY_CLOUD_NAME){return res.status(503).json({error:'Image upload is not configured. Contact support.'})}if(!req.file){return res.status(400).json({error:'No image file provided.'})}try{const uploadStream=cloudinary.uploader.upload_stream({resource_type:'image',folder:`al-farooq/${req.user.restaurantId}`},(err,result)=>{if(err){console.error('Cloudinary upload error:',err.message);return res.status(500).json({error:'Failed to upload image. Please try again.'})}res.json({url:result.secure_url,publicId:result.public_id,width:result.width,height:result.height})}),bufferStream=Readable.from(req.file.buffer);bufferStream.pipe(uploadStream)}catch(e){console.error('Upload error:',e.message);res.status(500).json({error:'Failed to process upload. Please try again.'})}});
 function clientIp(req){for(const candidate of [req.get('cf-connecting-ip'),req.get('x-forwarded-for')?.split(',')[0]?.trim()])if(candidate&&net.isIP(candidate))return candidate;return req.socket.remoteAddress||'unknown'}
 /* Audit logger — structured JSON lines for security events */
 function auditLog(event,req,extra={}){try{const entry={ts:new Date().toISOString(),event,rid:req.requestId||'-',ip:clientIp(req),...extra};console.log('[AUDIT]',JSON.stringify(entry))}catch{}}

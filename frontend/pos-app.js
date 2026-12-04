@@ -1462,7 +1462,11 @@
       });
       if (current && current !== ui.activeCategory) {
         ui.activeCategory = current;
-        frame.querySelectorAll('[data-cat]').forEach((x) => x.classList.toggle('active', x.dataset.cat === current));
+        frame.querySelectorAll('[data-cat]').forEach((x) => {
+          const isActive = x.dataset.cat === current;
+          x.classList.toggle('active', isActive);
+          if (isActive) x.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
       }
     });
 

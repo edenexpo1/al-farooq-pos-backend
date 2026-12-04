@@ -506,19 +506,20 @@
         dragging = false;
         const ratio = Math.max(0, -currentOffset) / maxDrag;
         if (ratio >= 0.55) {
-          // Animate to fully swiped before committing
+          // Animate to fully swiped: handle slides to left edge, fill covers full width
           const trackWidth = track.clientWidth;
-          handle.style.transition = 'transform 220ms cubic-bezier(0.2,0.8,0.2,1)';
-          fill.style.transition = 'width 220ms cubic-bezier(0.2,0.8,0.2,1)';
-          handle.style.transform = `translateX(-${trackWidth}px)`;
+          const handleWidth = handle.offsetWidth || 54;
+          handle.style.transition = 'transform 250ms cubic-bezier(0.2,0.8,0.2,1)';
+          fill.style.transition = 'width 250ms cubic-bezier(0.2,0.8,0.2,1)';
+          // Move handle to left edge (not past it)
+          handle.style.transform = `translateX(-${trackWidth - handleWidth}px)`;
+          // Fill expands to cover the full track
           fill.style.width = `${trackWidth}px`;
-          handle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><polyline points="20 6 9 17 4 12"/></svg>';
           track.classList.add('swiped');
-          await new Promise(r => setTimeout(r, 300));
+          await new Promise(r => setTimeout(r, 350));
           const ok = await commitFn();
           if (!ok) {
             track.classList.remove('swiped');
-            handle.innerHTML = ICON.cart;
             reset();
           }
         } else {
@@ -1099,9 +1100,9 @@
                       <h3 style="margin:0;font-size:20px;font-weight:800">Table ${tNo}</h3>
                       <div style="font-size:12px;color:var(--pos-muted)">Order ${seat} · #${no}</div>
                     </div>
-                    ${renderSwipeHandle(`checkout-${no}`, `Check out · ${money(total)}`)}
+                    ${renderSwipeHandle(`checkout-${no}`, `Check out · ${money(total)}`, true)}
                   </div>
-                  <p style="margin:8px 0 4px;font-size:11.5px;color:var(--pos-muted)">Drag the cart left to check out and print the bill.</p>
+                  <p style="margin:8px 0 4px;font-size:11.5px;color:var(--pos-muted)">Swipe the cart icon to the left to check out.</p>
                   <div>
                     ${lines
                       .map((l, idx) => {

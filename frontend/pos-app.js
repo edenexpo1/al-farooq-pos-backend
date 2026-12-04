@@ -1444,11 +1444,11 @@
     if (custBtn) custBtn.onclick = () => navigate('customer', { customerMode: { next: null, orderNo: null } });
 
     const listEl = frame.querySelector('#pos-menu-list');
-    const railEl = frame.querySelector('#pos-cat-rail');
 
     function scrollRailTo(btn) {
-      if (!railEl || !btn) return;
-      railEl.scrollTop = btn.offsetTop - railEl.clientHeight / 2 + btn.offsetHeight / 2;
+      const rail = frame.querySelector('#pos-cat-rail');
+      if (!rail || !btn) return;
+      rail.scrollTop = btn.offsetTop - rail.clientHeight / 2 + btn.offsetHeight / 2;
     }
 
     frame.querySelectorAll('[data-cat]').forEach((btn) => {

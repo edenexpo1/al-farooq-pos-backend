@@ -1974,7 +1974,7 @@
               + Custom
             </button>
           </div>
-          <div id="pos-custom-charge-fields" style="display:none;display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--pos-border)">
+          <div id="pos-custom-charge-fields" style="display:none;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--pos-border)">
             <input id="pos-extra-label" type="text" placeholder="Label (e.g. AC Charge)" maxlength="40"
               style="flex:1;padding:9px 12px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:13px;background:var(--pos-bg);color:var(--pos-ink)">
             <input id="pos-extra-amount" type="number" placeholder="₹" min="1" max="9999"
@@ -2030,12 +2030,15 @@
       };
     }
 
-    // Manual add button
-    frame.querySelector('#pos-extra-add').onclick = () => {
-      const label = frame.querySelector('#pos-extra-label').value;
-      const amount = frame.querySelector('#pos-extra-amount').value;
-      addExtraCharge(label, amount);
-    };
+    // Manual add button (only present for unpaid bills)
+    const extraAddBtn = frame.querySelector('#pos-extra-add');
+    if (extraAddBtn) {
+      extraAddBtn.onclick = () => {
+        const label = frame.querySelector('#pos-extra-label').value;
+        const amount = frame.querySelector('#pos-extra-amount').value;
+        addExtraCharge(label, amount);
+      };
+    }
 
     // Remove charge buttons
     frame.querySelectorAll('[data-remove-extra]').forEach(btn => {

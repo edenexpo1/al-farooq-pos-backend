@@ -1489,6 +1489,12 @@ body.pos-active textarea {
   height: 24px;
 }
 
+.pos-swipe-handle:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+  box-shadow: 0 0 0 5px rgba(200, 16, 46, 0.4);
+}
+
 .pos-swipe-track.swiped .pos-swipe-fill,
 .pos-swipe-track.swiped .pos-swipe-handle {
   background: var(--pos-red);

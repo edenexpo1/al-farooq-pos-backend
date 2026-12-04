@@ -384,7 +384,7 @@
   }
 
   function printThermalBill(o) {
-    const w = window.open('', '_blank', 'width=420,height=680');
+    const w = window.open('', '_blank', 'width=420,height=680,noopener,noreferrer');
     if (!w) {
       ctx.toast('Allow pop-ups to print this bill.');
       return;
@@ -470,7 +470,7 @@
   function renderSwipeHandle(id, label, full = false) {
     return `<div class="pos-swipe-track ${full ? 'full' : ''}" data-swipe-id="${esc(id)}" data-swipe-label="${esc(label)}">
       <div class="pos-swipe-fill" style="width:0"><span>✓ ${esc(label)}</span></div>
-      <div class="pos-swipe-handle" title="Drag left">${ICON.cart}</div>
+      <div class="pos-swipe-handle" role="button" tabindex="0" aria-label="${esc(label)}" title="Drag left or press Enter">${ICON.cart}</div>
     </div>`;
   }
 
@@ -576,16 +576,27 @@
       handle.addEventListener('pointermove', (e) => moveDrag(e.clientX));
       handle.addEventListener('pointerup', endDrag);
       handle.addEventListener('pointercancel', reset);
+      // Keyboard activation (Enter / Space) for accessibility
+      handle.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          commit();
+        }
+      });
     });
   }
 
   function showConfirmModal({ title, body, confirmLabel, cancelLabel, onConfirm }) {
     const overlay = document.createElement('div');
     overlay.className = 'pos-modal-overlay';
+    overlay.setAttribute('role', 'alertdialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'pos-conf-title');
+    overlay.setAttribute('aria-describedby', 'pos-conf-body');
     overlay.innerHTML = `<div class="pos-popcard-wrap">
       <div class="pos-popcard">
-        <h3 style="margin:0 0 6px;font-size:17px">${esc(title)}</h3>
-        <p style="margin:0 0 16px;font-size:13px;color:var(--pos-muted);line-height:1.45">${esc(body)}</p>
+        <h3 id="pos-conf-title" style="margin:0 0 6px;font-size:17px">${esc(title)}</h3>
+        <p id="pos-conf-body" style="margin:0 0 16px;font-size:13px;color:var(--pos-muted);line-height:1.45">${esc(body)}</p>
         <div style="display:flex;flex-direction:column;gap:8px">
           <button type="button" class="pos-primary-btn" id="pos-conf-yes">${esc(confirmLabel)}</button>
           <button type="button" class="pos-secondary-btn" id="pos-conf-no">${esc(cancelLabel)}</button>
@@ -593,12 +604,18 @@
       </div>
     </div>`;
     document.body.append(overlay);
+    // Focus the cancel button (safer default) so keyboard users can dismiss
+    overlay.querySelector('#pos-conf-no').focus();
     const close = () => overlay.remove();
     overlay.onclick = (e) => {
       if (e.target === overlay) close();
     };
-    overlay.querySelector('#pos-conf-no').onclick = close;
+    // Close on Escape
+    const escHandler = (e) => { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', escHandler); } };
+    document.addEventListener('keydown', escHandler);
+    overlay.querySelector('#pos-conf-no').onclick = () => { document.removeEventListener('keydown', escHandler); close(); };
     overlay.querySelector('#pos-conf-yes').onclick = async () => {
+      document.removeEventListener('keydown', escHandler);
       close();
       await onConfirm();
     };
@@ -1898,13 +1915,18 @@
     `;
 
     const addExtraCharge = async (label, amount) => {
-      label = String(label).trim();
-      amount = Number(amount);
-      if (!label || !amount || amount <= 0) return;
+      label = String(label).trim().slice(0, 40);
+      amount = Math.round(Number(amount));
+      if (!label || !amount || amount <= 0 || amount > 9999) return;
       o.extraCharges.push({ label, amount });
       recalcOrderTotals(o);
       await saveState();
       ui.billFresh = false;
+      // Clear manual inputs after adding
+      const labelEl = frame.querySelector('#pos-extra-label');
+      const amountEl = frame.querySelector('#pos-extra-amount');
+      if (labelEl) labelEl.value = '';
+      if (amountEl) amountEl.value = '';
       render();
     };
 
@@ -2057,7 +2079,7 @@
                     o.customerPhone
                       ? `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
                           <span style="font-size:13px">${esc(DATA.formatPhone(o.customerPhone))}</span>
-                          <a href="tel:${esc(DATA.phoneKey(o.customerPhone))}" class="pos-pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px">Call</a>
+                          <a href="tel:${esc(DATA.phoneKey(o.customerPhone))}" class="pos-pill-btn" rel="noopener noreferrer" aria-label="Call ${esc(DATA.formatPhone(o.customerPhone))}" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px">Call</a>
                         </div>`
                       : ''
                   }

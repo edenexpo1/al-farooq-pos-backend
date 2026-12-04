@@ -1486,13 +1486,12 @@
 
     return `<div class="pos-modal-overlay sheet" id="pos-dish-overlay" role="dialog" aria-modal="true" aria-label="Add item">
       <div class="pos-sheet-card">
-        <div class="pos-dish-hero">
-          <button type="button" class="pos-dish-close" id="pos-dish-close" aria-label="Close">✕</button>
-          ${item.image ? `<img src="${esc(item.image)}" style="max-height:110px;border-radius:12px" alt="">` : DATA.plateArtSvg(item.category, 'hero')}
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          ${DATA.foodMarkSvg(variant.diet || 'Veg')}
-          <h3 style="margin:0;font-size:18px;font-weight:700">${esc(displayTitle)}</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0 12px 0;border-bottom:1px solid var(--pos-border)">
+          <div style="display:flex;align-items:center;gap:8px">
+            ${DATA.foodMarkSvg(variant.diet || 'Veg')}
+            <h3 style="margin:0;font-size:18px;font-weight:700">${esc(displayTitle)}</h3>
+          </div>
+          <button type="button" class="pos-dish-close" id="pos-dish-close" aria-label="Close" style="border:0;background:0;font-size:24px;cursor:pointer;color:var(--pos-muted)">✕</button>
         </div>
         ${
           showTypes

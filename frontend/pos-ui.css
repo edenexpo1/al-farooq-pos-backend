@@ -1449,11 +1449,11 @@ body.pos-active textarea {
 }
 
 .pos-swipe-track.swiped .pos-swipe-fill {
-  background: var(--pos-green, #16a34a);
+  background: var(--pos-red);
 }
 
 .pos-swipe-track.swiped .pos-swipe-handle {
-  background: var(--pos-green, #16a34a);
+  background: var(--pos-red);
 }
 
 .pos-dish-line {

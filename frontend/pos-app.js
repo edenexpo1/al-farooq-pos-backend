@@ -450,7 +450,7 @@
 
   function renderSwipeHandle(id, label, full = false) {
     return `<div class="pos-swipe-track ${full ? 'full' : ''}" data-swipe-id="${esc(id)}" data-swipe-label="${esc(label)}">
-      <div class="pos-swipe-fill" style="width:0"><span>${esc(label)}</span></div>
+      <div class="pos-swipe-fill" style="width:0"><span>✓ ${esc(label)}</span></div>
       <div class="pos-swipe-handle" title="Drag left">${ICON.cart}</div>
     </div>`;
   }

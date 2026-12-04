@@ -1444,11 +1444,21 @@
     if (custBtn) custBtn.onclick = () => navigate('customer', { customerMode: { next: null, orderNo: null } });
 
     const listEl = frame.querySelector('#pos-menu-list');
-    console.log('Menu: listEl found?', !!listEl, 'listEl scrollHeight:', listEl?.scrollHeight, 'scrollable?', listEl?.clientHeight < listEl?.scrollHeight);
+    const menuBody = frame.querySelector('.pos-menu-body');
+    const topbar = frame.querySelector('.pos-topbar');
 
-    // Debug: Listen for ANY scroll events on the page
-    document.addEventListener('scroll', (e) => console.log('GLOBAL SCROLL on:', e.target), true);
-    listEl?.addEventListener('scroll', () => console.log('⚠️ DIRECT SCROLL on listEl'));
+    console.log('Menu: listEl found?', !!listEl, 'listEl scrollHeight:', listEl?.scrollHeight);
+
+    setTimeout(() => {
+      console.log('=== LAYOUT DEBUG ===');
+      console.log('topbar.offsetHeight:', topbar?.offsetHeight);
+      console.log('menuBody.offsetHeight:', menuBody?.offsetHeight, 'vs parent:', frame?.offsetHeight);
+      console.log('listEl.clientHeight:', listEl?.clientHeight, 'scrollHeight:', listEl?.scrollHeight);
+      console.log('listEl scrollable?', listEl?.clientHeight < listEl?.scrollHeight);
+      console.log('listEl overflow-y:', window.getComputedStyle(listEl).overflowY);
+      console.log('menuBody display:', window.getComputedStyle(menuBody).display);
+      console.log('menuBody flex:', window.getComputedStyle(menuBody).flex);
+    }, 100);
 
     function scrollRailTo(btn) {
       const rail = frame.querySelector('#pos-cat-rail');

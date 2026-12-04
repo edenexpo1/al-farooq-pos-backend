@@ -1444,7 +1444,11 @@
     if (custBtn) custBtn.onclick = () => navigate('customer', { customerMode: { next: null, orderNo: null } });
 
     const listEl = frame.querySelector('#pos-menu-list');
-    console.log('Menu: listEl found?', !!listEl, 'listEl scrollHeight:', listEl?.scrollHeight);
+    console.log('Menu: listEl found?', !!listEl, 'listEl scrollHeight:', listEl?.scrollHeight, 'scrollable?', listEl?.clientHeight < listEl?.scrollHeight);
+
+    // Debug: Listen for ANY scroll events on the page
+    document.addEventListener('scroll', (e) => console.log('GLOBAL SCROLL on:', e.target), true);
+    listEl?.addEventListener('scroll', () => console.log('⚠️ DIRECT SCROLL on listEl'));
 
     function scrollRailTo(btn) {
       const rail = frame.querySelector('#pos-cat-rail');

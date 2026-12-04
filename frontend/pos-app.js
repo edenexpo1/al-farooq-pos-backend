@@ -55,7 +55,19 @@
   };
 
   function getOrders() {
-    return Array.isArray(ctx.getState().orders) ? ctx.getState().orders : [];
+    const orders = Array.isArray(ctx.getState().orders) ? ctx.getState().orders : [];
+    // Ensure data consistency: unpaid orders should have posStatus active
+    for (const o of orders) {
+      if (!isOrderPaid(o) && o.posStatus === 'closed') {
+        // Order is unpaid but marked as closed — reset to active
+        o.posStatus = 'active';
+      }
+      if (isOrderPaid(o) && o.posStatus === 'active') {
+        // Order is paid but still marked as active — mark as closed
+        o.posStatus = 'closed';
+      }
+    }
+    return orders;
   }
 
   function getMenu() {
@@ -100,7 +112,18 @@
   }
 
   function isOrderPaid(o) {
+    // Order is paid if explicitly marked paid OR payment is marked 'Paid'
     return Boolean(o.paid || o.payment === 'Paid');
+  }
+
+  function isOrderUnpaid(o) {
+    // Order is unpaid if payment is 'Pending' and not yet closed
+    return !isOrderPaid(o) && o.payment === 'Pending';
+  }
+
+  function isOrderActive(o) {
+    // Order is active if status is not 'closed' or 'cancelled' and payment is pending
+    return orderStatusOf(o) === 'active' && !isOrderPaid(o);
   }
 
   function orderTableNo(o) {
@@ -1637,8 +1660,11 @@
       items: ui.cart,
       customer: ui.cartCustomer,
     });
+    // Ensure unpaid orders are marked with 'Pending' payment
+    newOrder.payment = 'Pending';
+    newOrder.paid = false;
+    newOrder.posStatus = 'active'; // Active until payment is confirmed
     ctx.getState().orders.unshift(newOrder);
-    // Leave unpaid so bill screen shows "Pay Now"
     ui.cart = [];
     ui.cartCustomer = { name: '', phone: '', address: '' };
     await saveState();

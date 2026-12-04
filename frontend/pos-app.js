@@ -210,8 +210,10 @@
 
   function lineDisplayName(line) {
     if (line.billName) return line.billName;
-    if (line.variantLabel && !String(line.name || '').toLowerCase().includes(line.variantLabel.toLowerCase())) {
-      return `${line.variantLabel} ${line.name}`;
+    let variant = line.variantLabel || '';
+    if (variant === 'Chicken') variant = 'Ch.';
+    if (variant && !String(line.name || '').toLowerCase().includes(line.variantLabel?.toLowerCase() || '')) {
+      return `${variant} ${line.name}`;
     }
     return line.name || 'Item';
   }
@@ -619,7 +621,7 @@
     }
     let body = "It won't count in today's total.";
     if (st === 'active' && tk === 'dinein') {
-      body = `Table ${orderTableNo(o)}'s seat is freed. It won't count in today's total.`;
+      body = `Its place on Table ${orderTableNo(o)} is freed and it is not billed. It won't count in today's total.`;
     } else if (st === 'active') {
       body = `It leaves the active orders and is not ${tk === 'delivery' ? 'delivered' : 'handed over'}. It won't count in today's total.`;
     } else if (st === 'closed') {
@@ -680,12 +682,14 @@
             ? `<div class="pos-menu-backdrop" id="pos-menu-backdrop"></div>
                <div class="pos-home-menu" role="menu">
                  <div class="pos-home-menu-title">Menu</div>
-                 ${adminItems
-                   .map(
-                     ([id, icon, label]) =>
-                       `<button type="button" class="pos-home-menu-item" data-admin-page="${esc(id)}"><span>${icon}</span><span>${esc(label)}</span></button>`
-                   )
-                   .join('')}
+                 ${adminItems.length > 0
+                   ? adminItems
+                       .map(
+                         ([id, icon, label]) =>
+                           `<button type="button" class="pos-home-menu-item" data-admin-page="${esc(id)}"><span>${icon}</span><span>${esc(label)}</span></button>`
+                       )
+                       .join('')
+                   : `<button type="button" class="pos-home-menu-item" disabled><span style="opacity:0.5">•</span><span>More features coming soon</span></button>`}
                  <div class="pos-home-menu-sep"></div>
                  <button type="button" class="pos-home-menu-item danger" id="pos-signout-btn"><span>↪</span><span>Sign out</span></button>
                </div>`
@@ -696,19 +700,19 @@
       <div class="pos-home-stack">
         <button type="button" class="pos-mode-card" data-hub="dinein">
           <span class="pos-mode-icon">${ICON.dinein}</span>
-          <span class="pos-mode-info"><strong>Dine In</strong><span>tables busy</span></span>
+          <span class="pos-mode-info"><strong>Dine In</strong><span>${busyCount === 1 ? 'table busy' : 'tables busy'}</span></span>
           <span class="pos-mode-right"><strong class="pos-mode-count ${busyCount ? '' : 'zero'}">${busyCount}</strong><span class="pos-chevron">›</span></span>
         </button>
 
         <button type="button" class="pos-mode-card" data-hub="takeaway">
           <span class="pos-mode-icon">${ICON.takeaway}</span>
-          <span class="pos-mode-info"><strong>Takeaway</strong><span>orders waiting</span></span>
+          <span class="pos-mode-info"><strong>Takeaway</strong><span>${takeawayCount === 1 ? 'order waiting' : 'orders waiting'}</span></span>
           <span class="pos-mode-right"><strong class="pos-mode-count ${takeawayCount ? '' : 'zero'}">${takeawayCount}</strong><span class="pos-chevron">›</span></span>
         </button>
 
         <button type="button" class="pos-mode-card" data-hub="delivery">
           <span class="pos-mode-icon">${ICON.delivery}</span>
-          <span class="pos-mode-info"><strong>Delivery</strong><span>orders to deliver</span></span>
+          <span class="pos-mode-info"><strong>Delivery</strong><span>${deliveryCount === 1 ? 'order to deliver' : 'orders to deliver'}</span></span>
           <span class="pos-mode-right"><strong class="pos-mode-count ${deliveryCount ? '' : 'zero'}">${deliveryCount}</strong><span class="pos-chevron">›</span></span>
         </button>
 
@@ -1477,7 +1481,7 @@
         <div class="pos-qty-row">
           <span class="pos-opt-label" style="margin:0">QUANTITY</span>
           <div class="pos-stepper">
-            <button type="button" class="pos-step-btn" id="pos-dish-minus">−</button>
+            <button type="button" class="pos-step-btn${qty === 1 ? ' disabled' : ''}" id="pos-dish-minus">−</button>
             <span class="pos-step-val">${qty}</span>
             <button type="button" class="pos-step-btn plus" id="pos-dish-plus">+</button>
           </div>
@@ -1796,11 +1800,7 @@
         </div>
       </header>
       <div class="pos-page-pad">
-        ${
-          ui.billFresh
-            ? `<div class="pos-status-banner"><span style="color:var(--pos-green);font-weight:800">✓</span><span>${esc(statusText)}</span></div>`
-            : ''
-        }
+        <div class="pos-status-banner"><span style="color:var(--pos-green);font-weight:800">✓</span><span>${esc(statusText)}</span></div>
         <div class="pos-receipt-slip">
           <div class="pos-receipt-brand">
             <h3>${esc(DATA.RESTAURANT.name)}</h3>
@@ -1828,11 +1828,14 @@
             <tbody>
               ${(o.items || [])
                 .map(
-                  (l) => `<tr>
-                    <td>${lineQty(l)}</td>
-                    <td>${esc(lineDisplayName(l))}${l.sizeLabel ? ` (${esc(l.sizeLabel)})` : ''}</td>
+                  (l) => {
+                    const qty = lineQty(l);
+                    return `<tr>
+                    <td>${qty}</td>
+                    <td>${esc(lineDisplayName(l))}${l.sizeLabel ? ` (${esc(l.sizeLabel)})` : ''}${qty > 1 ? `<div style="font-size:11px;color:var(--pos-muted)">@ ${Number(l.price)}</div>` : ''}</td>
                     <td>${Number(lineTotal(l))}</td>
-                  </tr>`
+                  </tr>`;
+                  }
                 )
                 .join('')}
             </tbody>

@@ -1448,6 +1448,14 @@ body.pos-active textarea {
   cursor: grabbing;
 }
 
+.pos-swipe-track.swiped .pos-swipe-fill {
+  background: var(--pos-green, #16a34a);
+}
+
+.pos-swipe-track.swiped .pos-swipe-handle {
+  background: var(--pos-green, #16a34a);
+}
+
 .pos-dish-line {
   display: flex;
   align-items: center;

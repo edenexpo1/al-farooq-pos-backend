@@ -506,8 +506,21 @@
         dragging = false;
         const ratio = Math.max(0, -currentOffset) / maxDrag;
         if (ratio >= 0.55) {
+          // Animate to fully swiped before committing
+          const trackWidth = track.clientWidth;
+          handle.style.transition = 'transform 220ms cubic-bezier(0.2,0.8,0.2,1)';
+          fill.style.transition = 'width 220ms cubic-bezier(0.2,0.8,0.2,1)';
+          handle.style.transform = `translateX(-${trackWidth}px)`;
+          fill.style.width = `${trackWidth}px`;
+          handle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><polyline points="20 6 9 17 4 12"/></svg>';
+          track.classList.add('swiped');
+          await new Promise(r => setTimeout(r, 300));
           const ok = await commitFn();
-          if (!ok) reset();
+          if (!ok) {
+            track.classList.remove('swiped');
+            handle.innerHTML = ICON.cart;
+            reset();
+          }
         } else {
           if (Math.abs(currentOffset) < 4) {
             // Nudge feedback on tap
@@ -1518,10 +1531,14 @@
           <span style="font-size:13px;color:var(--pos-muted)">Total · ${count} ${count === 1 ? 'item' : 'items'}</span>
           <strong style="font-size:22px;font-weight:800">${money(total)}</strong>
         </div>
-        <div class="pos-footer-split">
+        <div class="pos-footer-split" style="align-items:center">
           <button type="button" class="pos-secondary-btn" id="pos-cart-more">+ Add more</button>
-          <button type="button" class="pos-primary-btn" id="pos-cart-checkout" ${ui.cart.length ? '' : 'disabled'}>Checkout ›</button>
+          ${ui.cart.length
+            ? renderSwipeHandle('cart-checkout', `Swipe to checkout · ${money(total)}`, true)
+            : `<button type="button" class="pos-primary-btn" disabled>Checkout ›</button>`
+          }
         </div>
+        ${ui.cart.length ? `<p style="margin:6px 0 0;font-size:11.5px;color:var(--pos-muted);text-align:right">Drag the cart right to left to checkout.</p>` : ''}
       </div>
     `;
 
@@ -1548,14 +1565,18 @@
     frame.querySelector('#pos-cart-more').onclick = () =>
       navigate('menu', { menuTarget: { kind: 'cart' } });
 
-    frame.querySelector('#pos-cart-checkout').onclick = async () => {
-      if (!ui.cart.length) return;
-      if (isDeliv && DATA.phoneKey(ui.cartCustomer.phone).length < 10) {
-        navigate('customer', { customerMode: { next: 'checkout', orderNo: null } });
-        return;
-      }
-      await commitCartCheckout();
-    };
+    if (ui.cart.length) {
+      bindSwipeHandles(frame, {
+        'cart-checkout': async () => {
+          if (isDeliv && DATA.phoneKey(ui.cartCustomer.phone).length < 10) {
+            navigate('customer', { customerMode: { next: 'checkout', orderNo: null } });
+            return false;
+          }
+          await commitCartCheckout();
+          return true;
+        },
+      });
+    }
   }
 
   async function commitCartCheckout() {

@@ -156,14 +156,13 @@ app.post('/api/auth/platform/login',loginThrottle,async(req,res)=>{const email=S
 app.post('/api/auth/login',loginThrottle,async(req,res)=>{
   const loginId=String(req.body?.email||req.body?.loginId||'').trim(),loginLower=loginId.toLowerCase(),password=String(req.body?.password||'');if(Buffer.byteLength(loginId,'utf8')>254||Buffer.byteLength(password,'utf8')>72)return res.status(401).json({error:'Email, username, or password is incorrect.'});
   if(loginLower===process.env.PLATFORM_ADMIN_EMAIL.trim().toLowerCase()&&await bcrypt.compare(password,platformHash)){const setting=await platformSettings.findOne({_id:'platform-admin'},{projection:{tokenVersion:1}}),token=await createSession({role:'platform_admin',ver:Number(setting?.tokenVersion||0),sub:loginLower});await clearLoginIdentity(req,loginLower);return res.json({token,role:'platform_admin',mustChangePassword:false})}
-  const restaurant=await restaurants.findOne({$or:[{email:loginLower},{id:loginId},{username:loginLower}]});
+  const [restaurant,staff]=await Promise.all([restaurants.findOne({$or:[{email:loginLower},{id:loginId},{username:loginLower}]}),staffAccounts.findOne({$or:[{email:loginLower},{username:loginLower}]})]);
   if(restaurant&&await bcrypt.compare(password,restaurant.passwordHash)){
     if(restaurant.active===false)return res.status(403).json({error:'This restaurant account is inactive. Contact the platform admin.'});
     const [token]=await Promise.all([createSession({role:'restaurant_admin',restaurantId:restaurant.id,ver:Number(restaurant.tokenVersion||0),accountVer:Number(restaurant.tokenVersion||0),sub:restaurant.email}),clearLoginIdentity(req,loginId)]);
     auditLog('login_ok',req,{role:'restaurant_admin',restaurantId:restaurant.id});
     return res.json({token,role:'restaurant_admin',mustChangePassword:restaurant.mustChangePassword})
   }
-  const staff=await staffAccounts.findOne({$or:[{email:loginLower},{username:loginLower}]});
   if(!staff||!await bcrypt.compare(password,staff.passwordHash)){auditLog('login_fail',req,{loginId});return res.status(401).json({error:'Email, username, or password is incorrect.'})}
   if(staff.active===false)return res.status(403).json({error:'This staff account is inactive. Contact the restaurant owner.'});
   const owner=await restaurants.findOne({id:staff.restaurantId},{projection:{active:1}});

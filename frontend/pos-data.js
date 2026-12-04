@@ -122,36 +122,73 @@
       { key: 'veg', label: 'Veg', diet: 'Veg', half: 70, full: 130 },
       { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 90, full: 160 },
     ]),
-    posDish('AF020', 'Chilli Gravy', 'Gravy', [
-      { key: 'paneer', label: 'Paneer', diet: 'Veg', half: 130, full: 230 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 120, full: 210 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 140, full: 250 },
+    posDish('AF020', 'Manchurian', 'Dishes', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
     ]),
-    posDish('AF021', 'Manchurian Gravy', 'Gravy', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 110, full: 200 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 140, full: 250 },
+    posDish('AF021', 'Chilly', 'Dishes', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
     ]),
-    posDish('AF022', 'Schezwan Gravy', 'Gravy', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 110, full: 200 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 140, full: 250 },
+    posDish('AF022', 'Schezwan', 'Dishes', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
     ]),
-    posDish('AF023', 'Hot Garlic Gravy', 'Gravy', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 120, full: 220 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 150, full: 270 },
+    posDish('AF023', 'Garlic', 'Dishes', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
     ]),
-    posDish('AF024', 'Black Pepper Gravy', 'Gravy', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 120, full: 220 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 150, full: 270 },
+    posDish('AF024', 'Ginger', 'Dishes', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
     ]),
-    posDish('AF025', 'Chicken Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 180, full: 320 }], { hideVariantSelector: true }),
-    posDish('AF026', 'Chicken Fry Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 200, full: 360 }], { hideVariantSelector: true }),
-    posDish('AF027', 'Tandoori Chicken Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 220, full: 420 }], { hideVariantSelector: true }),
-    posDish('AF028', 'Mutton Kepsa', 'Kepsa', [{ key: 'mutton', label: 'Mutton', diet: 'Non-Veg', half: 280, full: 500 }], { hideVariantSelector: true }),
-    posDish('AF029', 'Coca-Cola', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 40 }], { hideVariantSelector: true }),
-    posDish('AF030', 'Thums Up', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 40 }], { hideVariantSelector: true }),
-    posDish('AF031', 'Sprite', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 40 }], { hideVariantSelector: true }),
-    posDish('AF032', 'Fanta', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 40 }], { hideVariantSelector: true }),
-    posDish('AF033', 'Fresh Lime Soda', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 50 }], { hideVariantSelector: true }),
+    posDish('AF042', 'Hong Kong', 'Dishes', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
+    ]),
+    posDish('AF043', 'Sweet & Sour', 'Dishes', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
+    ]),
+    posDish('AF044', 'Crispy', 'Dishes', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
+    ]),
+    posDish('AF045', 'Bhel', 'Dishes', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 60 }], { hideVariantSelector: true }),
+    posDish('AF046', 'Paneer Chilly', 'Dishes', [{ key: 'paneer', label: 'Paneer', diet: 'Veg', half: 130, full: 230 }], { hideVariantSelector: true }),
+    posDish('AF047', 'Paneer Crispy', 'Dishes', [{ key: 'paneer', label: 'Paneer', diet: 'Veg', half: 130, full: 230 }], { hideVariantSelector: true }),
+    posDish('AF048', 'Lollypop Fry', 'Dishes', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 150, full: 270 }], { hideVariantSelector: true }),
+    posDish('AF049', 'Lollypop', 'Dishes', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 140, full: 250 }], { hideVariantSelector: true }),
+    posDish('AF050', 'Lollypop Crispy', 'Dishes', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 150, full: 270 }], { hideVariantSelector: true }),
+    posDish('AF051', 'American Chopsuey', 'Chopsuey', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', half: 140, full: 250 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 160, full: 290 },
+    ]),
+    posDish('AF052', 'Chinese Chopsuey', 'Chopsuey', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', half: 140, full: 250 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 160, full: 290 },
+    ]),
+    posDish('AF053', 'Schezwan Chopsuey', 'Chopsuey', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', half: 150, full: 270 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 170, full: 310 },
+    ]),
+    posDish('AF054', 'Spring Roll', 'Spring Roll', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', price: 80 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', price: 100 },
+    ]),
+    posDish('AF055', 'Schezwan Roll', 'Spring Roll', [
+      { key: 'veg', label: 'Veg', diet: 'Veg', price: 90 },
+      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', price: 110 },
+    ]),
+    posDish('AF025', 'Tandoori Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 220, full: 420 }], { hideVariantSelector: true }),
+    posDish('AF026', 'Lollypop Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 200, full: 380 }], { hideVariantSelector: true }),
+    posDish('AF027', 'Chilly Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 200, full: 380 }], { hideVariantSelector: true }),
+    posDish('AF028', 'Singapore Special Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 240, full: 450 }], { hideVariantSelector: true }),
+    posDish('AF056', 'Schezwan Special Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 240, full: 450 }], { hideVariantSelector: true }),
+    posDish('AF029', 'Cold Drink (₹10)', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 10 }], { hideVariantSelector: true }),
+    posDish('AF030', 'Cold Drink (₹20)', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 20 }], { hideVariantSelector: true }),
+    posDish('AF031', 'Cold Drink (₹30)', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 30 }], { hideVariantSelector: true }),
+    posDish('AF032', 'Cold Drink (₹40)', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 40 }], { hideVariantSelector: true }),
     posDish('AF034', 'Fried Noodles', 'Extras', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 20 }], { hideVariantSelector: true }),
     posDish('AF035', 'Schezwan Chutney', 'Extras', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 20 }], { hideVariantSelector: true }),
     posDish('AF036', 'Boiled Egg', 'Extras', [{ key: 'egg', label: 'Egg', diet: 'Egg', price: 20 }], { hideVariantSelector: true }),
@@ -166,7 +203,9 @@
     'Rice',
     'Noodles',
     'Soup',
-    'Gravy',
+    'Dishes',
+    'Chopsuey',
+    'Spring Roll',
     'Kepsa',
     'Cold Drinks',
     'Extras',
@@ -209,8 +248,14 @@
     if (key.includes('soup')) {
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h16a7 7 0 0 1-14 0Z"/><path d="M8 5v3"/><path d="M12 4v4"/><path d="M16 5v3"/></svg>';
     }
-    if (key.includes('gravy')) {
+    if (key.includes('gravy') || key.includes('dishes') || key.includes('dish')) {
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h14a6 6 0 0 1-12 0Z"/><path d="M8 10c1-1.5 2-1.5 3 0s2 1.5 3 0 2-1.5 3 0"/><path d="M9 19h6"/></svg>';
+    }
+    if (key.includes('chopsuey')) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h16a7 7 0 0 1-14 0Z"/><path d="M8 7c1-2 3-2 4 0s3 2 4 0"/><path d="M6 10c1.5-1 3 1 4.5 0s3 1 4.5 0"/></svg>';
+    }
+    if (key.includes('spring') || key.includes('roll')) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="8" rx="4"/><path d="M8 8v8"/><path d="M12 8v8"/><path d="M16 8v8"/></svg>';
     }
     if (key.includes('kepsa')) {
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="14" rx="8" ry="4"/><path d="M7 13c1-4 9-4 10 0"/><circle cx="12" cy="8" r="1.5"/></svg>';
@@ -247,13 +292,34 @@
         <path d="M37 22c-2-3 2-5 0-8M48 20c-2-3 2-5 0-8M59 22c-2-3 2-5 0-8" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round"/>
       </svg>`;
     }
-    if (key.includes('gravy')) {
+    if (key.includes('gravy') || key.includes('dishes') || key.includes('dish')) {
       return `<svg class="${cls}" viewBox="0 0 96 68" aria-hidden="true">
         <ellipse cx="48" cy="54" rx="36" ry="8" fill="#e5e7eb"/>
         <path d="M22 35h52c-2 15-13 20-26 20s-24-5-26-20Z" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.3"/>
         <ellipse cx="48" cy="35" rx="26" ry="6.5" fill="#991b1b"/>
         <circle cx="39" cy="34" r="4" fill="#b45309"/><circle cx="51" cy="36" r="4.5" fill="#c2410c"/><circle cx="58" cy="33" r="3" fill="#b45309"/>
         <circle cx="46" cy="32" r="1.8" fill="#22c55e"/><circle cx="53" cy="33" r="1.6" fill="#22c55e"/>
+      </svg>`;
+    }
+    if (key.includes('chopsuey')) {
+      return `<svg class="${cls}" viewBox="0 0 96 68" aria-hidden="true">
+        <ellipse cx="48" cy="54" rx="38" ry="9" fill="#e5e7eb"/>
+        <ellipse cx="48" cy="52" rx="35" ry="7.5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.2"/>
+        <path d="M22 49c4-18 48-18 52 0z" fill="#f7d070"/>
+        <path d="M27 44c8-6 18 4 27-4s13 2 16 4" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="40" cy="42" r="2.5" fill="#dc2626"/><circle cx="55" cy="40" r="2.5" fill="#16a34a"/><circle cx="62" cy="45" r="2" fill="#dc2626"/>
+        <path d="M34 38c2-4 6 0 8-4s6 0 8-4" fill="none" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>`;
+    }
+    if (key.includes('spring') || key.includes('roll')) {
+      return `<svg class="${cls}" viewBox="0 0 96 68" aria-hidden="true">
+        <ellipse cx="48" cy="58" rx="22" ry="5" fill="#e5e7eb"/>
+        <rect x="20" y="28" width="56" height="24" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.3"/>
+        <rect x="23" y="31" width="50" height="18" rx="9" fill="#f59e0b"/>
+        <line x1="36" y1="31" x2="36" y2="49" stroke="#d97706" stroke-width="1.4"/>
+        <line x1="48" y1="31" x2="48" y2="49" stroke="#d97706" stroke-width="1.4"/>
+        <line x1="60" y1="31" x2="60" y2="49" stroke="#d97706" stroke-width="1.4"/>
+        <circle cx="30" cy="40" r="2" fill="#16a34a"/><circle cx="66" cy="40" r="2" fill="#16a34a"/>
       </svg>`;
     }
     if (key.includes('kepsa')) {

@@ -29,174 +29,89 @@
       prices,
       variants: list,
       available: true,
+      menuRev: MENU_REV,
       ...extra,
     };
   };
 
+  const V = (half, full = half * 2) => ({ key: 'veg', label: 'Veg', diet: 'Veg', half, full });
+  const E = (half, full = half * 2) => ({ key: 'egg', label: 'Egg', diet: 'Egg', half, full });
+  const C = (half, full = half * 2) => ({ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half, full });
+  const P = (half, full = half * 2) => ({ key: 'veg', label: 'Paneer', diet: 'Veg', half, full });
+  const one = (variant, price) => ({ ...variant, half: null, full: null, price });
+  const DRY_GRAVY = { styles: true };
+  const DRINK = { hideVariantSelector: true, priceTitle: true };
+  // Bump when DEFAULT_MENU changes so saved menus pick up the new built-in dishes.
+  const MENU_REV = 2;
+
   const DEFAULT_MENU = [
-    posDish('AF001', 'Fried Rice', 'Rice', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 90, full: 160 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 100, full: 180 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 110, full: 200 },
-    ]),
-    posDish('AF002', 'Schezwan Fried Rice', 'Rice', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 110, full: 200 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 220 },
-    ]),
-    posDish('AF003', 'Triple Schezwan Rice', 'Rice', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 140, full: 250 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 155, full: 275 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 170, full: 300 },
-    ]),
-    posDish('AF004', 'Hong Kong Fried Rice', 'Rice', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 110, full: 200 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 120, full: 220 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 130, full: 240 },
-    ]),
-    posDish('AF005', 'Singapore Fried Rice', 'Rice', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 110, full: 200 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 120, full: 220 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 130, full: 240 },
-    ]),
-    posDish('AF006', 'Burnt Garlic Fried Rice', 'Rice', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 110, full: 200 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 120, full: 220 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 130, full: 240 },
-    ]),
-    posDish('AF007', 'Combination Rice', 'Rice', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 110, full: 200 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 120, full: 220 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 130, full: 240 },
-    ]),
-    posDish('AF008', 'Manchurian Rice', 'Rice', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 130, full: 240 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 160, full: 280 },
-    ]),
-    posDish('AF009', 'Hakka Noodles', 'Noodles', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 90, full: 160 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 100, full: 180 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 110, full: 200 },
-    ]),
-    posDish('AF010', 'Schezwan Noodles', 'Noodles', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 110, full: 200 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 220 },
-    ]),
-    posDish('AF011', 'Triple Schezwan Noodles', 'Noodles', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 140, full: 250 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 155, full: 275 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 170, full: 300 },
-    ]),
-    posDish('AF012', 'Hong Kong Noodles', 'Noodles', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 110, full: 200 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 120, full: 220 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 130, full: 240 },
-    ]),
-    posDish('AF013', 'Singapore Noodles', 'Noodles', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 110, full: 200 },
-      { key: 'egg', label: 'Egg', diet: 'Egg', half: 120, full: 220 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 130, full: 240 },
-    ]),
-    posDish('AF014', 'Manchurian Noodles', 'Noodles', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 130, full: 240 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 160, full: 280 },
-    ]),
-    posDish('AF015', 'Manchow Soup', 'Soup', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 70, full: 130 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 90, full: 160 },
-    ]),
-    posDish('AF016', 'Hot & Sour Soup', 'Soup', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 70, full: 130 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 90, full: 160 },
-    ]),
-    posDish('AF017', 'Sweet Corn Soup', 'Soup', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 70, full: 130 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 90, full: 160 },
-    ]),
-    posDish('AF018', 'Lemon Coriander Soup', 'Soup', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 70, full: 130 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 90, full: 160 },
-    ]),
-    posDish('AF019', 'Clear Soup', 'Soup', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 70, full: 130 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 90, full: 160 },
-    ]),
-    posDish('AF020', 'Manchurian', 'Dishes', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
-    ]),
-    posDish('AF021', 'Chilly', 'Dishes', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
-    ]),
-    posDish('AF022', 'Schezwan', 'Dishes', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
-    ]),
-    posDish('AF023', 'Garlic', 'Dishes', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
-    ]),
-    posDish('AF024', 'Ginger', 'Dishes', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
-    ]),
-    posDish('AF042', 'Hong Kong', 'Dishes', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
-    ]),
-    posDish('AF043', 'Sweet & Sour', 'Dishes', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
-    ]),
-    posDish('AF044', 'Crispy', 'Dishes', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 100, full: 180 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 120, full: 210 },
-    ]),
-    posDish('AF045', 'Bhel', 'Dishes', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 60 }], { hideVariantSelector: true }),
-    posDish('AF046', 'Paneer Chilly', 'Dishes', [{ key: 'paneer', label: 'Paneer', diet: 'Veg', half: 130, full: 230 }], { hideVariantSelector: true }),
-    posDish('AF047', 'Paneer Crispy', 'Dishes', [{ key: 'paneer', label: 'Paneer', diet: 'Veg', half: 130, full: 230 }], { hideVariantSelector: true }),
-    posDish('AF048', 'Lollypop Fry', 'Dishes', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 150, full: 270 }], { hideVariantSelector: true }),
-    posDish('AF049', 'Lollypop', 'Dishes', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 140, full: 250 }], { hideVariantSelector: true }),
-    posDish('AF050', 'Lollypop Crispy', 'Dishes', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 150, full: 270 }], { hideVariantSelector: true }),
-    posDish('AF051', 'American Chopsuey', 'Chopsuey', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 140, full: 250 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 160, full: 290 },
-    ]),
-    posDish('AF052', 'Chinese Chopsuey', 'Chopsuey', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 140, full: 250 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 160, full: 290 },
-    ]),
-    posDish('AF053', 'Schezwan Chopsuey', 'Chopsuey', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', half: 150, full: 270 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 170, full: 310 },
-    ]),
-    posDish('AF054', 'Spring Roll', 'Spring Roll', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', price: 80 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', price: 100 },
-    ]),
-    posDish('AF055', 'Schezwan Roll', 'Spring Roll', [
-      { key: 'veg', label: 'Veg', diet: 'Veg', price: 90 },
-      { key: 'chicken', label: 'Chicken', diet: 'Non-Veg', price: 110 },
-    ]),
-    posDish('AF025', 'Tandoori Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 220, full: 420 }], { hideVariantSelector: true }),
-    posDish('AF026', 'Lollypop Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 200, full: 380 }], { hideVariantSelector: true }),
-    posDish('AF027', 'Chilly Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 200, full: 380 }], { hideVariantSelector: true }),
-    posDish('AF028', 'Singapore Special Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 240, full: 450 }], { hideVariantSelector: true }),
-    posDish('AF056', 'Schezwan Special Kepsa', 'Kepsa', [{ key: 'chicken', label: 'Chicken', diet: 'Non-Veg', half: 240, full: 450 }], { hideVariantSelector: true }),
-    posDish('AF029', 'Cold Drink (₹10)', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 10 }], { hideVariantSelector: true }),
-    posDish('AF030', 'Cold Drink (₹20)', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 20 }], { hideVariantSelector: true }),
-    posDish('AF031', 'Cold Drink (₹30)', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 30 }], { hideVariantSelector: true }),
-    posDish('AF032', 'Cold Drink (₹40)', 'Cold Drinks', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 40 }], { hideVariantSelector: true }),
+    posDish('AF001', 'Fried Rice', 'Rice', [V(100), E(110), C(110)]),
+    posDish('AF002', 'Schezwan Fried Rice', 'Rice', [V(120), C(140)]),
+    posDish('AF005', 'Singapore Fried Rice', 'Rice', [V(120), C(140)]),
+    posDish('AF004', 'Hong Kong Fried Rice', 'Rice', [V(120), C(140)]),
+    posDish('AF057', 'White Fried Rice', 'Rice', [V(120), C(140)]),
+    posDish('AF007', 'Combo Rice', 'Rice', [C(120)]),
+    posDish('AF008', 'Manchurian Rice', 'Rice', [V(130), C(160)]),
+    posDish('AF003', 'Triple Schezwan Rice', 'Rice', [V(140), C(170)]),
+    posDish('AF006', 'Burnt Garlic Fried Rice', 'Rice', [V(110), C(130)]),
+
+    posDish('AF009', 'Hakka Noodles', 'Noodles', [V(100), E(110), C(110)]),
+    posDish('AF010', 'Schezwan Noodles', 'Noodles', [V(120), C(140)]),
+    posDish('AF013', 'Singapore Noodles', 'Noodles', [V(120), C(140)]),
+    posDish('AF012', 'Hong Kong Noodles', 'Noodles', [V(130), C(150)]),
+    posDish('AF058', 'White Noodles', 'Noodles', [V(120), C(140)]),
+    posDish('AF014', 'Manchurian Noodles', 'Noodles', [V(160), C(180)]),
+    posDish('AF011', 'Triple Schezwan Noodles', 'Noodles', [V(140), C(170)]),
+
+    posDish('AF015', 'Manchow Soup', 'Soup', [V(80), C(90)]),
+    posDish('AF016', 'Talumain Soup', 'Soup', [V(80), C(90)]),
+    posDish('AF017', 'Noodle Soup', 'Soup', [V(80), C(90)]),
+    posDish('AF018', 'Tomato Soup', 'Soup', [V(80), C(90)]),
+    posDish('AF019', 'Clear Soup', 'Soup', [V(90), C(100)]),
+    posDish('AF059', 'Royal Soup', 'Soup', [V(90), C(100)]),
+    posDish('AF060', 'Ginger Soup', 'Soup', [C(90)]),
+    posDish('AF061', 'Long Fong Soup', 'Soup', [C(90)]),
+
+    posDish('AF045', 'Bhel', 'Dishes', [V(130), C(150)]),
+    posDish('AF020', 'Manchurian', 'Dishes', [V(160), C(180)], DRY_GRAVY),
+    posDish('AF021', 'Chilly', 'Dishes', [V(160), C(180)], DRY_GRAVY),
+    posDish('AF022', 'Schezwan', 'Dishes', [V(160), C(180)], DRY_GRAVY),
+    posDish('AF023', 'Garlic', 'Dishes', [V(160), C(180)], DRY_GRAVY),
+    posDish('AF024', 'Ginger', 'Dishes', [V(160), C(180)], DRY_GRAVY),
+    posDish('AF042', 'Hong Kong', 'Dishes', [V(170), C(190)], DRY_GRAVY),
+    posDish('AF043', 'Sweet & Sour', 'Dishes', [V(170), C(190)], DRY_GRAVY),
+    posDish('AF044', 'Crispy', 'Dishes', [V(180), C(190)], DRY_GRAVY),
+    posDish('AF046', 'Paneer Chilly', 'Dishes', [P(180)], DRY_GRAVY),
+    posDish('AF047', 'Paneer Crispy', 'Dishes', [P(200)]),
+    posDish('AF048', 'Lollypop Fry (8 pcs)', 'Dishes', [C(170)]),
+    posDish('AF049', 'Lollypop', 'Dishes', [C(200)], DRY_GRAVY),
+    posDish('AF050', 'Lollypop Crispy', 'Dishes', [C(200)]),
+
+    posDish('AF051', 'American Chopsuey', 'Chopsuey', [V(150), C(170)]),
+    posDish('AF052', 'Chinese Chopsuey', 'Chopsuey', [V(150), C(170)]),
+    posDish('AF053', 'Schezwan Chopsuey', 'Chopsuey', [V(170), C(190)]),
+
+    posDish('AF054', 'Spring Roll', 'Spring Roll', [one(V(0), 200), one(E(0), 240), one(C(0), 240)]),
+    posDish('AF055', 'Schezwan Roll', 'Spring Roll', [one(V(0), 200), one(C(0), 240)]),
+
+    posDish('AF025', 'Tandoori Kepsa', 'Kepsa', [C(800)]),
+    posDish('AF026', 'Lollypop Kepsa', 'Kepsa', [C(800)]),
+    posDish('AF027', 'Chilly Kepsa', 'Kepsa', [C(800)]),
+    posDish('AF028', 'Singapore Special Kepsa', 'Kepsa', [C(900)]),
+    posDish('AF056', 'Schezwan Special Kepsa', 'Kepsa', [C(900)]),
+
+    posDish('AF029', 'Cold Drink (₹10)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 10 }], DRINK),
+    posDish('AF030', 'Cold Drink (₹20)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 20 }], DRINK),
+    posDish('AF031', 'Cold Drink (₹30)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 30 }], DRINK),
+    posDish('AF032', 'Cold Drink (₹40)', 'Cold Drinks', [{ key: 'regular', label: '', diet: 'Veg', price: 40 }], DRINK),
     posDish('AF034', 'Fried Noodles', 'Extras', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 20 }], { hideVariantSelector: true }),
     posDish('AF035', 'Schezwan Chutney', 'Extras', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 20 }], { hideVariantSelector: true }),
     posDish('AF036', 'Boiled Egg', 'Extras', [{ key: 'egg', label: 'Egg', diet: 'Egg', price: 20 }], { hideVariantSelector: true }),
     posDish('AF037', 'Single Omelette', 'Extras', [{ key: 'egg', label: 'Egg', diet: 'Egg', price: 30 }], { hideVariantSelector: true }),
     posDish('AF038', 'Double Omelette', 'Extras', [{ key: 'egg', label: 'Egg', diet: 'Egg', price: 50 }], { hideVariantSelector: true }),
     posDish('AF039', 'Extra Gravy', 'Extras', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 40 }], { hideVariantSelector: true }),
-    posDish('AF040', 'Mineral Water (1L)', 'Water', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 20 }], { hideVariantSelector: true }),
-    posDish('AF041', 'Mineral Water (500ml)', 'Water', [{ key: 'veg', label: 'Veg', diet: 'Veg', price: 10 }], { hideVariantSelector: true }),
+    posDish('AF041', 'Water (₹10)', 'Water', [{ key: 'regular', label: '', diet: 'Veg', price: 10 }], DRINK),
+    posDish('AF040', 'Water (₹20)', 'Water', [{ key: 'regular', label: '', diet: 'Veg', price: 20 }], DRINK),
   ];
 
   const CATEGORY_ORDER = [
@@ -386,6 +301,22 @@
     const onlyLegacy = list.length > 0 && list.every((m) => /^HG\d+$/.test(String(m.id || '')));
     if (!list.length || onlyLegacy) {
       return { menu: DEFAULT_MENU.map((m) => JSON.parse(JSON.stringify(m))), migrated: true };
+    }
+    const isBuiltIn = (m) => /^AF\d+$/.test(String(m.id || ''));
+    if (list.some((m) => isBuiltIn(m) && m.menuRev !== MENU_REV)) {
+      const saved = new Map(list.filter(isBuiltIn).map((m) => [m.id, m]));
+      const fresh = DEFAULT_MENU.map((d) => {
+        const old = saved.get(d.id);
+        const m = JSON.parse(JSON.stringify(d));
+        if (old) {
+          if (old.available === false) m.available = false;
+          if (old.favorite) m.favorite = true;
+          if (old.shortCode) m.shortCode = old.shortCode;
+          if (old.image && old.name === d.name) m.image = old.image;
+        }
+        return m;
+      });
+      return { menu: [...fresh, ...list.filter((m) => !isBuiltIn(m))], migrated: true };
     }
     return {
       menu: list.map((m) => {

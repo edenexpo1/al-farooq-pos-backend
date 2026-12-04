@@ -2,6 +2,10 @@
   'use strict';
 
   const DATA = window.ALFAROOQ_POS_DATA;
+  const STYLE_OPTIONS = [
+    { key: 'dry', label: 'Dry' },
+    { key: 'gravy', label: 'Gravy' },
+  ];
   const esc = (s) =>
     String(s ?? '').replace(/[&<>"']/g, (c) => ({
       '&': '&amp;',
@@ -243,6 +247,7 @@
   function lineSubLabel(line) {
     const parts = [];
     if (line.variantLabel) parts.push(line.variantLabel);
+    if (line.styleLabel) parts.push(line.styleLabel);
     if (line.sizeLabel) parts.push(line.sizeLabel);
     else if (line.size && line.size !== 'regular') parts.push(line.size[0].toUpperCase() + line.size.slice(1));
     parts.push(`${money(line.price)} each`);
@@ -364,7 +369,8 @@
       (l) =>
         l.menuItemId === newLine.menuItemId &&
         String(l.variant || '') === String(newLine.variant || '') &&
-        String(l.size || '') === String(newLine.size || '')
+        String(l.size || '') === String(newLine.size || '') &&
+        String(l.style || '') === String(newLine.style || '')
     );
     if (existing) {
       const nextQty = Math.min(99, lineQty(existing) + lineQty(newLine));
@@ -1443,7 +1449,7 @@
         const variants = Array.isArray(m.variants) && m.variants.length ? m.variants : [{ key: 'regular', label: '', diet: m.diet || 'Veg', price: m.price }];
         const v0 = variants[0];
         const defaultSize = v0.half != null ? 'half' : v0.full != null ? 'full' : 'regular';
-        ui.dishModal = { item: m, variantKey: v0.key, size: defaultSize, qty: 1 };
+        ui.dishModal = { item: m, variantKey: v0.key, size: defaultSize, style: 'dry', qty: 1 };
         render();
       };
     });
@@ -1463,10 +1469,10 @@
   // ---------- Screen 8: Dish Pop-up ----------
   function renderDishModal() {
     if (!ui.dishModal) return '';
-    const { item, variantKey, size, qty } = ui.dishModal;
+    const { item, variantKey, size, style, qty } = ui.dishModal;
     const variants = Array.isArray(item.variants) && item.variants.length ? item.variants : [{ key: 'regular', label: '', diet: item.diet || 'Veg', price: item.price }];
     const variant = variants.find((v) => v.key === variantKey) || variants[0];
-    const showTypes = variants.length > 1 && !item.hideVariantSelector;
+    const showTypes = variants.some((v) => v.label) && !item.hideVariantSelector;
     const hasHalf = variant.half != null;
     const hasFull = variant.full != null;
     const showSizes = hasHalf || hasFull;
@@ -1504,6 +1510,16 @@
                      </button>`
                    )
                    .join('')}
+               </div>`
+            : ''
+        }
+        ${
+          item.styles
+            ? `<div class="pos-opt-label">DRY / GRAVY</div>
+               <div class="pos-pill-row">
+                 ${STYLE_OPTIONS.map(
+                   (s) => `<button type="button" class="pos-choice-pill ${(style || 'dry') === s.key ? 'active' : ''}" data-pick-style="${s.key}">${s.label}</button>`
+                 ).join('')}
                </div>`
             : ''
         }
@@ -2213,6 +2229,12 @@
           render();
         };
       });
+      dishOverlay.querySelectorAll('[data-pick-style]').forEach((b) => {
+        b.onclick = () => {
+          ui.dishModal.style = b.dataset.pickStyle;
+          render();
+        };
+      });
       dishOverlay.querySelectorAll('[data-pick-size]').forEach((b) => {
         b.onclick = () => {
           ui.dishModal.size = b.dataset.pickSize;
@@ -2228,9 +2250,10 @@
         render();
       };
       dishOverlay.querySelector('#pos-dish-commit').onclick = async () => {
-        const { item, variantKey, size, qty } = ui.dishModal;
+        const { item, variantKey, size, style, qty } = ui.dishModal;
         const variants = Array.isArray(item.variants) && item.variants.length ? item.variants : [{ key: 'regular', label: '', diet: item.diet || 'Veg', price: item.price }];
         const variant = variants.find((v) => v.key === variantKey) || variants[0];
+        const styleOpt = item.styles ? STYLE_OPTIONS.find((s) => s.key === style) || STYLE_OPTIONS[0] : null;
         const hasHalf = variant.half != null;
         const hasFull = variant.full != null;
         const activeSize = hasHalf || hasFull ? (size === 'half' && hasHalf ? 'half' : hasFull ? 'full' : 'half') : 'regular';
@@ -2241,10 +2264,12 @@
             ? Number(variant.full)
             : Number(variant.price ?? item.price ?? 0);
 
-        const billName =
+        const billPrefix = variant.label === 'Chicken' ? 'Ch.' : variant.label;
+        const baseBillName =
           variant.label && !item.hideVariantSelector && !String(item.name || '').toLowerCase().includes(variant.label.toLowerCase())
-            ? `${variant.label} ${item.name}`
+            ? `${billPrefix} ${item.name}`
             : item.name;
+        const billName = styleOpt ? `${baseBillName} ${styleOpt.label}` : baseBillName;
         const line = {
           menuItemId: item.id,
           name: item.name,
@@ -2252,6 +2277,8 @@
           variant: variant.key,
           variantLabel: variant.label || '',
           diet: variant.diet || 'Veg',
+          style: styleOpt ? styleOpt.key : '',
+          styleLabel: styleOpt ? styleOpt.label : '',
           size: activeSize,
           sizeLabel: activeSize === 'half' ? 'Half' : activeSize === 'full' ? 'Full' : '',
           price,

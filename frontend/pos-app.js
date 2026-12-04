@@ -706,7 +706,7 @@
     frame.innerHTML = `
       <header class="pos-home-head">
         <div class="pos-brand-wrap">
-          <div class="pos-af-logo">AF</div>
+          <div class="pos-af-logo">${(ctx.getRestaurantName() || 'AF').split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('')}</div>
           <div class="pos-brand-text">
             <h1>${esc(ctx.getRestaurantName())}</h1>
             <p>${esc(DATA.RESTAURANT.tagline)} · ${esc(todayStr)}</p>

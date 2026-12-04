@@ -47,6 +47,7 @@
     orderPopupNo: null,
     settlementOrderNo: null,
     settlementMethod: 'Cash',
+    settlementPendingCart: null, // cart awaiting payment selection
     activeCategory: 'Rice',
     cart: [],
     cartType: 'takeaway', // takeaway | delivery
@@ -294,7 +295,7 @@
     return ctx.persist();
   }
 
-  function buildOrderObject({ typeKey, tableNo, seat, items, customer }) {
+  function buildOrderObject({ typeKey, tableNo, seat, items, customer, paymentMethod }) {
     const state = ctx.getState();
     const no = nextOrderNumber();
     state.nextOrderNo = no + 1;
@@ -309,7 +310,7 @@
       posStatus: 'active',
       paid: false,
       payment: 'Pending',
-      paymentMethod: 'Cash',
+      paymentMethod: paymentMethod || 'Cash',
       amountPaid: 0,
       table: typeKey === 'dinein' ? `Table ${tableNo}` : '',
       tableNo: typeKey === 'dinein' ? Number(tableNo) : null,
@@ -1558,16 +1559,14 @@
   }
 
   async function commitCartCheckout() {
-    const newOrder = buildOrderObject({
+    // Store cart data temporarily and show payment selection modal
+    ui.settlementPendingCart = {
       typeKey: ui.cartType,
       items: ui.cart,
       customer: ui.cartCustomer,
-    });
-    ctx.getState().orders.unshift(newOrder);
-    ui.cart = [];
-    ui.cartCustomer = { name: '', phone: '', address: '' };
-    await saveState();
-    navigate('bill', { orderNo: newOrder.no, billFresh: true }, false);
+    };
+    ui.settlementMethod = 'Cash';
+    render();
   }
 
   // ---------- Screen 16: Customer Details ----------
@@ -2134,18 +2133,21 @@
   }
 
   function renderSettlementModal() {
-    if (!ui.settlementOrderNo) return '';
-    const o = findOrderByNo(ui.settlementOrderNo);
-    if (!o) {
+    const isCartSettle = !!ui.settlementPendingCart;
+    const orderNo = isCartSettle ? null : ui.settlementOrderNo;
+    if (!orderNo && !isCartSettle) return '';
+    const o = isCartSettle ? null : findOrderByNo(orderNo);
+    if (!isCartSettle && !o) {
       ui.settlementOrderNo = null;
       return '';
     }
+    const displayOrderNo = isCartSettle ? nextOrderNumber() : orderNoOf(o);
     return `<div class="pos-modal-overlay" id="pos-settlement-overlay">
       <div class="pos-popcard-wrap">
         <div class="pos-popcard" style="max-width:320px">
           <div style="text-align:center;margin-bottom:16px">
             <h3 style="margin:0 0 4px;font-size:18px;font-weight:800">Payment Method</h3>
-            <div style="font-size:13px;color:var(--pos-muted)">Select payment type for Order #${orderNoOf(o)}</div>
+            <div style="font-size:13px;color:var(--pos-muted)">Select payment type for Order #${displayOrderNo}</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
             <button type="button" class="pos-settlement-btn ${ui.settlementMethod === 'Cash' ? 'active' : ''}" data-settle-method="Cash" style="border:2px solid #d6d3d1;border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${ui.settlementMethod === 'Cash' ? 'var(--pos-red)' : 'transparent'};color:${ui.settlementMethod === 'Cash' ? '#fff' : 'var(--pos-ink)'};cursor:pointer">
@@ -2153,6 +2155,9 @@
             </button>
             <button type="button" class="pos-settlement-btn ${ui.settlementMethod === 'UPI' ? 'active' : ''}" data-settle-method="UPI" style="border:2px solid #d6d3d1;border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${ui.settlementMethod === 'UPI' ? 'var(--pos-red)' : 'transparent'};color:${ui.settlementMethod === 'UPI' ? '#fff' : 'var(--pos-ink)'};cursor:pointer">
               📱 UPI
+            </button>
+            <button type="button" class="pos-settlement-btn ${ui.settlementMethod === 'Card' ? 'active' : ''}" data-settle-method="Card" style="border:2px solid #d6d3d1;border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${ui.settlementMethod === 'Card' ? 'var(--pos-red)' : 'transparent'};color:${ui.settlementMethod === 'Card' ? '#fff' : 'var(--pos-ink)'};cursor:pointer">
+              💳 Card <span style="font-size:12px;font-weight:600">${ui.settlementMethod === 'Card' ? '✓ Swiped' : ''}</span>
             </button>
           </div>
           <button type="button" class="pos-primary-btn" id="pos-settlement-confirm" style="width:100%;margin-bottom:8px">Confirm & Print Bill</button>
@@ -2192,25 +2197,56 @@
         };
       });
       settlementOverlay.querySelector('#pos-settlement-confirm').onclick = async () => {
-        const o = findOrderByNo(ui.settlementOrderNo);
-        if (o) {
-          o.paid = true;
-          o.payment = 'Paid';
-          o.paymentMethod = ui.settlementMethod;
-          o.amountPaid = Number(o.total || 0);
-          o.posStatus = 'closed';
-          o.status = 'Served';
-          o.closedAt = new Date().toISOString();
+        const isCartSettle = !!ui.settlementPendingCart;
+        if (isCartSettle) {
+          // Cart checkout with payment method
+          const newOrder = buildOrderObject({
+            typeKey: ui.settlementPendingCart.typeKey,
+            items: ui.settlementPendingCart.items,
+            customer: ui.settlementPendingCart.customer,
+            paymentMethod: ui.settlementMethod,
+          });
+          ctx.getState().orders.unshift(newOrder);
+          newOrder.paid = true;
+          newOrder.payment = 'Paid';
+          newOrder.amountPaid = Number(newOrder.total || 0);
+          newOrder.posStatus = 'closed';
+          newOrder.status = 'Served';
+          newOrder.closedAt = new Date().toISOString();
+          ui.cart = [];
+          ui.cartCustomer = { name: '', phone: '', address: '' };
+          ui.settlementPendingCart = null;
           await saveState();
-          ui.settlementOrderNo = null;
           ui.settlementMethod = 'Cash';
-          navigate('bill', { orderNo: orderNoOf(o), billFresh: true }, false);
+          navigate('bill', { orderNo: orderNoOf(newOrder), billFresh: true }, false);
+        } else {
+          // Order settlement (dine-in)
+          const o = findOrderByNo(ui.settlementOrderNo);
+          if (o) {
+            o.paid = true;
+            o.payment = 'Paid';
+            o.paymentMethod = ui.settlementMethod;
+            o.amountPaid = Number(o.total || 0);
+            o.posStatus = 'closed';
+            o.status = 'Served';
+            o.closedAt = new Date().toISOString();
+            await saveState();
+            ui.settlementOrderNo = null;
+            ui.settlementMethod = 'Cash';
+            navigate('bill', { orderNo: orderNoOf(o), billFresh: true }, false);
+          }
         }
       };
       settlementOverlay.querySelector('#pos-settlement-cancel').onclick = () => {
-        ui.settlementOrderNo = null;
-        ui.settlementMethod = 'Cash';
-        render();
+        if (ui.settlementPendingCart) {
+          ui.settlementPendingCart = null;
+          ui.settlementMethod = 'Cash';
+          navigate('cart', { menuTarget: { kind: 'cart' } }, false);
+        } else {
+          ui.settlementOrderNo = null;
+          ui.settlementMethod = 'Cash';
+          render();
+        }
       };
     }
   }

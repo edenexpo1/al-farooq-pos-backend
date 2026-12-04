@@ -1450,6 +1450,7 @@
         frame.querySelectorAll('[data-cat]').forEach((x) => x.classList.toggle('active', x === btn));
         const sec = listEl.querySelector(`[data-sec-cat="${CSS.escape(btn.dataset.cat)}"]`);
         if (sec) sec.scrollIntoView({ behavior: 'auto', block: 'start' });
+        btn.scrollIntoView({ behavior: 'auto', block: 'nearest' });
       };
     });
 

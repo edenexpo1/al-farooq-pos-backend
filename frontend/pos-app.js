@@ -1444,13 +1444,20 @@
     if (custBtn) custBtn.onclick = () => navigate('customer', { customerMode: { next: null, orderNo: null } });
 
     const listEl = frame.querySelector('#pos-menu-list');
+    const railEl = frame.querySelector('#pos-cat-rail');
+
+    function scrollRailTo(btn) {
+      if (!railEl || !btn) return;
+      railEl.scrollTop = btn.offsetTop - railEl.clientHeight / 2 + btn.offsetHeight / 2;
+    }
+
     frame.querySelectorAll('[data-cat]').forEach((btn) => {
       btn.onclick = () => {
         ui.activeCategory = btn.dataset.cat;
         frame.querySelectorAll('[data-cat]').forEach((x) => x.classList.toggle('active', x === btn));
         const sec = listEl.querySelector(`[data-sec-cat="${CSS.escape(btn.dataset.cat)}"]`);
         if (sec) sec.scrollIntoView({ behavior: 'auto', block: 'start' });
-        btn.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+        scrollRailTo(btn);
       };
     });
 
@@ -1465,7 +1472,7 @@
         frame.querySelectorAll('[data-cat]').forEach((x) => {
           const isActive = x.dataset.cat === current;
           x.classList.toggle('active', isActive);
-          if (isActive) x.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (isActive) scrollRailTo(x);
         });
       }
     });

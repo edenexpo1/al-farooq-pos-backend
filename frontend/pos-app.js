@@ -1472,10 +1472,13 @@
         frame.querySelectorAll('[data-cat]').forEach((x) => {
           const isActive = x.dataset.cat === current;
           x.classList.toggle('active', isActive);
-          if (isActive) scrollRailTo(x);
+          if (isActive) {
+            scrollRailTo(x);
+            console.log('Scroll sync: synced to', current);
+          }
         });
       }
-    });
+    }, { passive: true });
 
     frame.querySelectorAll('[data-open-dish]').forEach((card) => {
       card.onclick = () => {

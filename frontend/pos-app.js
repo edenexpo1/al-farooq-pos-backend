@@ -1444,11 +1444,15 @@
     if (custBtn) custBtn.onclick = () => navigate('customer', { customerMode: { next: null, orderNo: null } });
 
     const listEl = frame.querySelector('#pos-menu-list');
+    console.log('Menu: listEl found?', !!listEl, 'listEl scrollHeight:', listEl?.scrollHeight);
 
     function scrollRailTo(btn) {
       const rail = frame.querySelector('#pos-cat-rail');
+      console.log('scrollRailTo: btn=', btn?.dataset?.cat, 'rail found?', !!rail, 'btn.offsetTop=', btn?.offsetTop, 'rail.scrollTop=', rail?.scrollTop);
       if (!rail || !btn) return;
-      rail.scrollTop = btn.offsetTop - rail.clientHeight / 2 + btn.offsetHeight / 2;
+      const target = btn.offsetTop - rail.clientHeight / 2 + btn.offsetHeight / 2;
+      console.log('  → Setting rail.scrollTop to', target, '(was', rail.scrollTop + ')');
+      rail.scrollTop = target;
     }
 
     frame.querySelectorAll('[data-cat]').forEach((btn) => {
@@ -1461,12 +1465,15 @@
       };
     });
 
+    let scrollCount = 0;
     listEl.addEventListener('scroll', () => {
+      scrollCount++;
       const top = listEl.getBoundingClientRect().top + 40;
       let current = cats[0];
       listEl.querySelectorAll('[data-sec-cat]').forEach((sec) => {
         if (sec.getBoundingClientRect().top <= top) current = sec.dataset.secCat;
       });
+      console.log(`Scroll event #${scrollCount}: top=${top}, current=${current}, activeCategory=${ui.activeCategory}`);
       if (current && current !== ui.activeCategory) {
         ui.activeCategory = current;
         frame.querySelectorAll('[data-cat]').forEach((x) => {
@@ -1474,7 +1481,7 @@
           x.classList.toggle('active', isActive);
           if (isActive) {
             scrollRailTo(x);
-            console.log('Scroll sync: synced to', current);
+            console.log('→ Scroll sync: highlighted & scrolled to', current);
           }
         });
       }

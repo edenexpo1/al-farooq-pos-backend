@@ -466,68 +466,84 @@
       let startX = 0;
       let dragging = false;
       let currentOffset = 0;
-      let maxDrag = 140;
+      let maxDrag = 200;
+      let committed = false;
+
+      const getHandleWidth = () => handle.offsetWidth || 54;
 
       const reset = () => {
-        handle.style.transition = 'transform 180ms cubic-bezier(0.2,0.8,0.2,1)';
-        fill.style.transition = 'width 180ms cubic-bezier(0.2,0.8,0.2,1)';
+        committed = false;
+        handle.style.transition = 'transform 200ms cubic-bezier(0.2,0.8,0.2,1)';
+        fill.style.transition = 'width 200ms cubic-bezier(0.2,0.8,0.2,1)';
         handle.style.transform = 'translateX(0px)';
         fill.style.width = '0px';
+        track.classList.remove('swiped');
         currentOffset = 0;
       };
 
+      const commit = async () => {
+        if (committed) return;
+        committed = true;
+        dragging = false;
+        // Snap to 100% — handle to left edge, fill full width
+        const trackWidth = track.clientWidth;
+        const hw = getHandleWidth();
+        handle.style.transition = 'transform 200ms cubic-bezier(0.15,0.9,0.3,1)';
+        fill.style.transition = 'width 200ms cubic-bezier(0.15,0.9,0.3,1)';
+        handle.style.transform = `translateX(-${trackWidth - hw}px)`;
+        fill.style.width = `${trackWidth}px`;
+        track.classList.add('swiped');
+        await new Promise(r => setTimeout(r, 280));
+        const ok = await commitFn();
+        if (!ok) {
+          reset();
+        }
+      };
+
       const startDrag = (clientX) => {
+        if (committed) return;
         dragging = true;
         startX = clientX;
-        const rowWidth = track.parentElement ? track.parentElement.clientWidth : track.clientWidth;
-        maxDrag = Math.max(110, Math.min(240, rowWidth * 0.55));
+        // maxDrag = full travel distance: track width minus handle width
+        maxDrag = Math.max(80, track.clientWidth - getHandleWidth());
         handle.style.transition = 'none';
         fill.style.transition = 'none';
       };
 
       const moveDrag = (clientX) => {
-        if (!dragging) return;
+        if (!dragging || committed) return;
         const dx = clientX - startX;
         if (dx > 0) {
-          // Rubber-band resistance right
-          currentOffset = Math.min(18, dx * 0.2);
+          // Rubber-band right
+          currentOffset = Math.min(14, dx * 0.18);
           handle.style.transform = `translateX(${currentOffset}px)`;
           fill.style.width = '0px';
         } else {
           const dist = Math.min(maxDrag, -dx);
           currentOffset = -dist;
           handle.style.transform = `translateX(${currentOffset}px)`;
-          fill.style.width = `${dist + 48}px`;
+          // Fill grows to cover handle + drag distance
+          fill.style.width = `${dist + getHandleWidth()}px`;
+          // Auto-fire when dragged fully to the end
+          if (dist >= maxDrag) {
+            commit();
+          }
         }
       };
 
       const endDrag = async () => {
-        if (!dragging) return;
+        if (!dragging || committed) return;
         dragging = false;
         const ratio = Math.max(0, -currentOffset) / maxDrag;
-        if (ratio >= 0.55) {
-          // Animate to fully swiped: handle slides to left edge, fill covers full width
-          const trackWidth = track.clientWidth;
-          const handleWidth = handle.offsetWidth || 54;
-          handle.style.transition = 'transform 250ms cubic-bezier(0.2,0.8,0.2,1)';
-          fill.style.transition = 'width 250ms cubic-bezier(0.2,0.8,0.2,1)';
-          // Move handle to left edge (not past it)
-          handle.style.transform = `translateX(-${trackWidth - handleWidth}px)`;
-          // Fill expands to cover the full track
-          fill.style.width = `${trackWidth}px`;
-          track.classList.add('swiped');
-          await new Promise(r => setTimeout(r, 350));
-          const ok = await commitFn();
-          if (!ok) {
-            track.classList.remove('swiped');
-            reset();
-          }
+        if (ratio >= 0.4) {
+          // Released past 40% — snap to 100%
+          await commit();
         } else {
-          if (Math.abs(currentOffset) < 4) {
-            // Nudge feedback on tap
-            handle.style.transition = 'transform 120ms ease';
-            handle.style.transform = 'translateX(-10px)';
-            setTimeout(reset, 130);
+          if (Math.abs(currentOffset) < 5) {
+            // Nudge on tap
+            handle.style.transition = 'transform 110ms ease';
+            handle.style.transform = 'translateX(-12px)';
+            setTimeout(reset, 120);
           } else {
             reset();
           }
@@ -542,7 +558,7 @@
       });
       handle.addEventListener('pointermove', (e) => moveDrag(e.clientX));
       handle.addEventListener('pointerup', endDrag);
-      handle.addEventListener('pointercancel', endDrag);
+      handle.addEventListener('pointercancel', reset);
     });
   }
 

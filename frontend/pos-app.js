@@ -1447,25 +1447,10 @@
     const menuBody = frame.querySelector('.pos-menu-body');
     const topbar = frame.querySelector('.pos-topbar');
 
-    console.log('Menu: listEl found?', !!listEl, 'listEl scrollHeight:', listEl?.scrollHeight);
-
-    setTimeout(() => {
-      console.log('=== LAYOUT DEBUG ===');
-      console.log('topbar.offsetHeight:', topbar?.offsetHeight);
-      console.log('menuBody.offsetHeight:', menuBody?.offsetHeight, 'vs parent:', frame?.offsetHeight);
-      console.log('listEl.clientHeight:', listEl?.clientHeight, 'scrollHeight:', listEl?.scrollHeight);
-      console.log('listEl scrollable?', listEl?.clientHeight < listEl?.scrollHeight);
-      console.log('listEl overflow-y:', window.getComputedStyle(listEl).overflowY);
-      console.log('menuBody display:', window.getComputedStyle(menuBody).display);
-      console.log('menuBody flex:', window.getComputedStyle(menuBody).flex);
-    }, 100);
-
     function scrollRailTo(btn) {
       const rail = frame.querySelector('#pos-cat-rail');
-      console.log('scrollRailTo: btn=', btn?.dataset?.cat, 'rail found?', !!rail, 'btn.offsetTop=', btn?.offsetTop, 'rail.scrollTop=', rail?.scrollTop);
       if (!rail || !btn) return;
       const target = btn.offsetTop - rail.clientHeight / 2 + btn.offsetHeight / 2;
-      console.log('  → Setting rail.scrollTop to', target, '(was', rail.scrollTop + ')');
       rail.scrollTop = target;
     }
 
@@ -1479,24 +1464,18 @@
       };
     });
 
-    let scrollCount = 0;
     listEl.addEventListener('scroll', () => {
-      scrollCount++;
       const top = listEl.getBoundingClientRect().top + 40;
       let current = cats[0];
       listEl.querySelectorAll('[data-sec-cat]').forEach((sec) => {
         if (sec.getBoundingClientRect().top <= top) current = sec.dataset.secCat;
       });
-      console.log(`Scroll event #${scrollCount}: top=${top}, current=${current}, activeCategory=${ui.activeCategory}`);
       if (current && current !== ui.activeCategory) {
         ui.activeCategory = current;
         frame.querySelectorAll('[data-cat]').forEach((x) => {
           const isActive = x.dataset.cat === current;
           x.classList.toggle('active', isActive);
-          if (isActive) {
-            scrollRailTo(x);
-            console.log('→ Scroll sync: highlighted & scrolled to', current);
-          }
+          if (isActive) scrollRailTo(x);
         });
       }
     }, { passive: true });
@@ -2254,28 +2233,28 @@
       dishOverlay.querySelectorAll('[data-pick-var]').forEach((b) => {
         b.onclick = () => {
           ui.dishModal.variantKey = b.dataset.pickVar;
-          render();
+          refreshOverlays();
         };
       });
       dishOverlay.querySelectorAll('[data-pick-style]').forEach((b) => {
         b.onclick = () => {
           ui.dishModal.style = b.dataset.pickStyle;
-          render();
+          refreshOverlays();
         };
       });
       dishOverlay.querySelectorAll('[data-pick-size]').forEach((b) => {
         b.onclick = () => {
           ui.dishModal.size = b.dataset.pickSize;
-          render();
+          refreshOverlays();
         };
       });
       dishOverlay.querySelector('#pos-dish-minus').onclick = () => {
         ui.dishModal.qty = Math.max(1, ui.dishModal.qty - 1);
-        render();
+        refreshOverlays();
       };
       dishOverlay.querySelector('#pos-dish-plus').onclick = () => {
         ui.dishModal.qty = Math.min(99, ui.dishModal.qty + 1);
-        render();
+        refreshOverlays();
       };
       dishOverlay.querySelector('#pos-dish-commit').onclick = async () => {
         const { item, variantKey, size, style, qty } = ui.dishModal;
@@ -2443,66 +2422,86 @@
     </div>`;
   }
 
+  // Re-render only the overlay elements (dish modal, chooser, settlement, order popup)
+  // without touching the main frame — prevents flicker on modal-internal interactions.
+  function refreshOverlays() {
+    if (!ctx) return;
+    const app = ctx.app;
+    const shell = app.querySelector('.pos-shell');
+    if (!shell) { render(); return; }
+    ['#pos-chooser-overlay', '#pos-dish-overlay', '#pos-order-pop-overlay', '#pos-settlement-overlay']
+      .forEach((sel) => shell.querySelector(sel)?.remove());
+    const tmp = document.createElement('div');
+    tmp.innerHTML = renderChooserModal() + renderDishModal() + renderOrderPopup() + renderSettlementModal();
+    while (tmp.firstChild) shell.appendChild(tmp.firstChild);
+    bindOverlays(app);
+    bindSettlementOverlay(app);
+  }
+
+  function bindSettlementOverlay(app) {
+    const settlementOverlay = app.querySelector('#pos-settlement-overlay');
+    if (!settlementOverlay) return;
+    settlementOverlay.querySelectorAll('[data-settle-method]').forEach((btn) => {
+      btn.onclick = () => {
+        ui.settlementMethod = btn.dataset.settleMethod;
+        refreshOverlays();
+      };
+    });
+    settlementOverlay.querySelector('#pos-settlement-confirm').onclick = async () => {
+      const o = findOrderByNo(ui.settlementOrderNo);
+      if (o) {
+        o.paid = true;
+        o.payment = 'Paid';
+        o.paymentMethod = ui.settlementMethod;
+        o.amountPaid = Number(o.total || 0);
+        o.posStatus = 'closed';
+        o.status = 'Served';
+        o.closedAt = new Date().toISOString();
+        await saveState();
+        const paidNo = orderNoOf(o);
+        ui.settlementOrderNo = null;
+        ui.settlementMethod = 'Cash';
+        navigate('bill', { orderNo: paidNo, billFresh: false }, false);
+      }
+    };
+    settlementOverlay.querySelector('#pos-settlement-cancel').onclick = () => {
+      ui.settlementOrderNo = null;
+      ui.settlementMethod = 'Cash';
+      render();
+    };
+  }
+
+  let _prevRoute = null;
+
   function render() {
     if (!ctx) return;
     document.body.classList.add('pos-active');
     const app = ctx.app;
     const existingFrame = app.querySelector('#pos-frame');
+    const routeChanged = _prevRoute !== ui.route;
+    _prevRoute = ui.route;
 
     const doRender = () => {
-      app.innerHTML = `<div class="pos-shell"><div class="pos-frame" id="pos-frame"></div>${renderChooserModal()}${renderDishModal()}${renderOrderPopup()}${renderSettlementModal()}</div>`;
+      app.innerHTML = `<div class="pos-shell"><div class="pos-frame${routeChanged ? ' entering' : ''}" id="pos-frame"></div>${renderChooserModal()}${renderDishModal()}${renderOrderPopup()}${renderSettlementModal()}</div>`;
       const frame = app.querySelector('#pos-frame');
 
-    if (ui.route === 'home') renderHome(frame);
-    else if (ui.route === 'orders') renderOrdersHub(frame);
-    else if (ui.route === 'table') renderSharedTable(frame);
-    else if (ui.route === 'dine') renderDineOrder(frame);
-    else if (ui.route === 'menu') renderMenu(frame);
-    else if (ui.route === 'cart') renderCart(frame);
-    else if (ui.route === 'customer') renderCustomer(frame);
-    else if (ui.route === 'bill') renderBill(frame);
-    else if (ui.route === 'closed') renderClosedOrders(frame);
-    else renderHome(frame);
+      if (ui.route === 'home') renderHome(frame);
+      else if (ui.route === 'orders') renderOrdersHub(frame);
+      else if (ui.route === 'table') renderSharedTable(frame);
+      else if (ui.route === 'dine') renderDineOrder(frame);
+      else if (ui.route === 'menu') renderMenu(frame);
+      else if (ui.route === 'cart') renderCart(frame);
+      else if (ui.route === 'customer') renderCustomer(frame);
+      else if (ui.route === 'bill') renderBill(frame);
+      else if (ui.route === 'closed') renderClosedOrders(frame);
+      else renderHome(frame);
 
       bindOverlays(app);
-
-      // Settlement modal bindings
-      const settlementOverlay = app.querySelector('#pos-settlement-overlay');
-      if (settlementOverlay) {
-        settlementOverlay.querySelectorAll('[data-settle-method]').forEach((btn) => {
-          btn.onclick = () => {
-            ui.settlementMethod = btn.dataset.settleMethod;
-            render();
-          };
-        });
-        settlementOverlay.querySelector('#pos-settlement-confirm').onclick = async () => {
-          const o = findOrderByNo(ui.settlementOrderNo);
-          if (o) {
-            o.paid = true;
-            o.payment = 'Paid';
-            o.paymentMethod = ui.settlementMethod;
-            o.amountPaid = Number(o.total || 0);
-            o.posStatus = 'closed';
-            o.status = 'Served';
-            o.closedAt = new Date().toISOString();
-            await saveState();
-            const paidNo = orderNoOf(o);
-            ui.settlementOrderNo = null;
-            ui.settlementMethod = 'Cash';
-            // Stay on bill screen and re-render as receipt
-            navigate('bill', { orderNo: paidNo, billFresh: false }, false);
-          }
-        };
-        settlementOverlay.querySelector('#pos-settlement-cancel').onclick = () => {
-          ui.settlementOrderNo = null;
-          ui.settlementMethod = 'Cash';
-          render();
-        };
-      }
+      bindSettlementOverlay(app);
     };
 
-    // If we're navigating (not initial load), fade out first
-    if (existingFrame) {
+    // Fade out only on actual route changes, not modal/overlay interactions
+    if (existingFrame && routeChanged) {
       existingFrame.classList.add('fading-out');
       setTimeout(doRender, 200);
     } else {

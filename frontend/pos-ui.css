@@ -56,8 +56,11 @@ body.pos-active textarea {
 }
 
 .pos-frame {
-  animation: fadeIn 0.3s ease-out;
   transition: opacity 0.2s ease-out;
+}
+
+.pos-frame.entering {
+  animation: fadeIn 0.3s ease-out;
 }
 
 .pos-frame.fading-out {

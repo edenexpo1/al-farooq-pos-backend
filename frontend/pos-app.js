@@ -1974,7 +1974,10 @@
               <button type="button" class="pos-secondary-btn" id="pos-bill-print">${ICON.print}<span>Print</span></button>
               <button type="button" class="pos-primary-btn" id="pos-bill-done">${tk === 'dinein' ? '✓ Done' : '+ New order'}</button>
             </div>`
-          : `<button type="button" class="pos-primary-btn" id="pos-bill-pay-now" style="width:100%">Confirm &amp; Pay →</button>`
+          : `<div class="pos-footer-split">
+              <button type="button" class="pos-secondary-btn" id="pos-bill-print-unpaid">${ICON.print}<span>Print</span></button>
+              <button type="button" class="pos-primary-btn" id="pos-bill-pay-now">Confirm &amp; Pay →</button>
+            </div>`
         }
       </div>
     `;
@@ -2031,6 +2034,7 @@
       frame.querySelector('#pos-bill-done').onclick = finishBill;
       frame.querySelector('#pos-bill-print').onclick = () => printThermalBill(o);
     } else {
+      frame.querySelector('#pos-bill-print-unpaid').onclick = () => printThermalBill(o);
       frame.querySelector('#pos-bill-pay-now').onclick = () => {
         ui.settlementOrderNo = no;
         ui.settlementMethod = 'Cash';
@@ -2447,7 +2451,7 @@
         refreshOverlays();
       };
     });
-    settlementOverlay.querySelector('#pos-settlement-confirm').onclick = async () => {
+    settlementOverlay.querySelector('#pos-settlement-confirm').onclick = () => {
       const o = findOrderByNo(ui.settlementOrderNo);
       if (o) {
         o.paid = true;
@@ -2455,13 +2459,15 @@
         o.paymentMethod = ui.settlementMethod;
         o.amountPaid = Number(o.total || 0);
         o.posStatus = 'closed';
-        o.status = 'Served';
+        o.status = orderTypeKey(o) === 'delivery' ? 'Delivered' : 'Served';
         o.closedAt = new Date().toISOString();
-        await saveState();
         const paidNo = orderNoOf(o);
         ui.settlementOrderNo = null;
         ui.settlementMethod = 'Cash';
+        // Navigate and print immediately — no waiting for save
         navigate('bill', { orderNo: paidNo, billFresh: false }, false);
+        printThermalBill(o);
+        saveState(); // background save
       }
     };
     settlementOverlay.querySelector('#pos-settlement-cancel').onclick = () => {

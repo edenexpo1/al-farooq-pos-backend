@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Al-Farooq - Menu Image Management</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f0f0;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: white;
+      padding: 20px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(28, 25, 23, 0.08);
+    }
+
+    .header h1 {
+      color: #d92e2e;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: #78716c;
+      font-size: 14px;
+    }
+
+    #uploadManager {
+      background: white;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 4px 16px rgba(28, 25, 23, 0.08);
+    }
+
+    .info-banner {
+      background: #eaf7ef;
+      border-left: 4px solid #16803d;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #16803d;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔴 AL-FAROOQ</h1>
+      <p>Menu Image Management</p>
+    </div>
+
+    <div class="info-banner">
+      ℹ️ Upload images for your menu items to display in the POS system. Images are stored securely in the cloud.
+    </div>
+
+    <div id="uploadManager"></div>
+  </div>
+
+  <script src="menu-image-upload.js"></script>
+  <script>
+    // Initialize the image upload manager when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = sessionStorage.getItem('al-farooq-token-v2');
+
+      if (!token) {
+        document.getElementById('uploadManager').innerHTML = `
+          <div style="background: #fdecec; border: 1px solid #d92e2e; border-radius: 12px; padding: 20px; color: #d92e2e; text-align: center; font-weight: 600;">
+            🔐 You must be logged in to manage menu images.<br>
+            <a href="index.html" style="color: #d92e2e; text-decoration: underline;">Back to login</a>
+          </div>
+        `;
+        return;
+      }
+
+      // Initialize the upload manager
+      new MenuImageUploadManager('uploadManager', {
+        apiUrl: window.API_URL || '',
+        token: token,
+      });
+    });
+  </script>
+</body>
+</html>

@@ -49,23 +49,7 @@ body.pos-active textarea {
   font-family: inherit;
 }
 
-/* Page transition animations */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.pos-frame {
-  transition: opacity 0.2s ease-out;
-}
-
-.pos-frame.entering {
-  animation: fadeIn 0.3s ease-out;
-}
-
-.pos-frame.fading-out {
-  opacity: 0;
-}
+/* Page transition animations removed to prevent flickering - using instant transitions */
 
 /* Keep Login crisp and matched to Al-Farooq POS palette */
 .login {
@@ -1493,8 +1477,8 @@ body.pos-active textarea {
   place-items: center;
   cursor: grab;
   flex-shrink: 0;
-  /* bounce hint after 1 s, plays twice */
-  animation: pos-swipe-bounce 0.6s ease-in-out 1.2s 2;
+  /* bounce animation disabled to prevent flickering */
+  /* animation: pos-swipe-bounce 0.6s ease-in-out 1.2s 2; */
 }
 
 .pos-swipe-handle:active {

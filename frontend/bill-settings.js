@@ -294,9 +294,5 @@ const BillSettings = (() => {
   };
 })();
 
-// Auto-add settings button when page loads
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => BillSettings.addSettingsButton());
-} else {
-  BillSettings.addSettingsButton();
-}
+// Settings button is now added from the menu, not automatically
+// This allows it to be integrated into the admin navigation

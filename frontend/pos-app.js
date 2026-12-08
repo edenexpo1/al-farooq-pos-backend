@@ -488,8 +488,9 @@
           </div>`
         : '';
 
-    const billTitle = DATA.RESTAURANT.billTitle || 'RECEIPT';
-    const billSubtitle = DATA.RESTAURANT.billSubtitle || '';
+    const savedSettings = window.BillSettings?.getSettings?.() || {};
+    const billTitle = savedSettings.billTitle || DATA.RESTAURANT.billTitle || 'RECEIPT';
+    const billSubtitle = savedSettings.billSubtitle || DATA.RESTAURANT.billSubtitle || '';
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Bill #${no}</title><style>
       *{box-sizing:border-box}
       body{font:12px/1.45 'Poppins',Arial,sans-serif;color:#111;width:72mm;margin:10px auto;padding:0 2mm}

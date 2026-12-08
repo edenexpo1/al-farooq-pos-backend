@@ -1,20 +1,17 @@
 /**
- * Bill Settings Manager
+ * Bill Settings Manager with Dark Mode Support
  * Manage bill customization: title, subtitle, etc.
+ * Adapts to light/dark theme automatically
  */
 
 const BillSettings = (() => {
   const STORAGE_KEY = 'al-farooq-bill-settings';
 
-  // Default settings
   const defaults = {
     billTitle: 'TAX INVOICE',
     billSubtitle: 'GST Invoice',
-    showBillNumber: true,
-    showDateTime: true,
   };
 
-  // Get settings from localStorage or defaults
   function getSettings() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -24,7 +21,6 @@ const BillSettings = (() => {
     }
   }
 
-  // Save settings to localStorage
   function saveSettings(settings) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
@@ -35,53 +31,75 @@ const BillSettings = (() => {
     }
   }
 
-  // Get single setting
   function getSetting(key) {
     return getSettings()[key];
   }
 
-  // Update single setting
   function setSetting(key, value) {
     const settings = getSettings();
     settings[key] = value;
     return saveSettings(settings);
   }
 
-  // Reset to defaults
   function resetToDefaults() {
     return saveSettings(defaults);
   }
 
-  // Create settings UI panel
+  function isDarkMode() {
+    return document.documentElement.dataset.theme === 'dark';
+  }
+
+  function getThemeStyles() {
+    const dark = isDarkMode();
+    return {
+      panelBg: dark ? '#1a1a1a' : 'white',
+      panelBorder: dark ? '#333' : '#ddd',
+      textColor: dark ? '#f5f5f5' : '#333',
+      labelColor: dark ? '#ccc' : '#555',
+      inputBg: dark ? '#2d2d2d' : '#fff',
+      inputBorder: dark ? '#444' : '#ddd',
+      inputText: dark ? '#fff' : '#000',
+      hintColor: dark ? '#888' : '#999',
+      previewBg: dark ? '#2d2d2d' : '#f9f9f9',
+      previewBorder: dark ? '#444' : '#ddd',
+      saveBg: '#d92e2e',
+      resetBg: dark ? '#3d3d3d' : '#f5f5f5',
+      resetText: dark ? '#ccc' : '#333',
+      resetBorder: dark ? '#555' : '#ddd',
+    };
+  }
+
   function createSettingsPanel() {
     const settings = getSettings();
+    const theme = getThemeStyles();
 
     return `
       <div class="bill-settings-panel" style="
         position: fixed;
         bottom: 20px;
         right: 20px;
-        background: white;
-        border: 1px solid #ddd;
+        background: ${theme.panelBg};
+        border: 1px solid ${theme.panelBorder};
         border-radius: 8px;
         padding: 20px;
         min-width: 300px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
         z-index: 10000;
         font-family: Poppins, sans-serif;
+        color: ${theme.textColor};
       ">
         <div style="
           display: flex;
           justify-content: space-between;
           align-items: center;
           margin-bottom: 15px;
-          border-bottom: 1px solid #eee;
+          border-bottom: 1px solid ${theme.panelBorder};
           padding-bottom: 10px;
         ">
-          <h3 style="margin: 0; font-size: 16px; color: #333;">⚙️ Bill Settings</h3>
+          <h3 style="margin: 0; font-size: 16px; color: ${theme.textColor};">⚙️ Bill Settings</h3>
           <button id="close-bill-settings" title="Close settings" style="
-            background: #f0f0f0;
-            border: 1px solid #ddd;
+            background: ${theme.resetBg};
+            border: 1px solid ${theme.resetBorder};
             font-size: 24px;
             cursor: pointer;
             padding: 0;
@@ -91,13 +109,13 @@ const BillSettings = (() => {
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #333;
+            color: ${theme.resetText};
             font-weight: bold;
           ">✕</button>
         </div>
 
         <div style="margin-bottom: 15px;">
-          <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #555; font-size: 13px;">
+          <label style="display: block; margin-bottom: 8px; font-weight: 600; color: ${theme.labelColor};">
             Bill Title (appears on receipt)
           </label>
           <input
@@ -106,19 +124,23 @@ const BillSettings = (() => {
             value="${settings.billTitle}"
             style="
               width: 100%;
-              padding: 8px;
-              border: 1px solid #ddd;
+              padding: 10px;
+              border: 1px solid ${theme.inputBorder};
               border-radius: 4px;
               font-size: 14px;
               box-sizing: border-box;
+              background: ${theme.inputBg};
+              color: ${theme.inputText};
             "
             placeholder="e.g., TAX INVOICE"
           />
-          <small style="color: #999; display: block; margin-top: 4px;">Examples: TAX INVOICE, RECEIPT, BILL, ORDER SLIP</small>
+          <small style="color: ${theme.hintColor}; display: block; margin-top: 6px;">
+            Examples: TAX INVOICE, RECEIPT, BILL, ORDER SLIP
+          </small>
         </div>
 
-        <div style="margin-bottom: 15px;">
-          <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #555; font-size: 13px;">
+        <div style="margin-bottom: 20px;">
+          <label style="display: block; margin-bottom: 8px; font-weight: 600; color: ${theme.labelColor};">
             Bill Subtitle (optional)
           </label>
           <input
@@ -127,25 +149,30 @@ const BillSettings = (() => {
             value="${settings.billSubtitle}"
             style="
               width: 100%;
-              padding: 8px;
-              border: 1px solid #ddd;
+              padding: 10px;
+              border: 1px solid ${theme.inputBorder};
               border-radius: 4px;
               font-size: 14px;
               box-sizing: border-box;
+              background: ${theme.inputBg};
+              color: ${theme.inputText};
             "
             placeholder="e.g., GST Invoice"
           />
-          <small style="color: #999; display: block; margin-top: 4px;">Examples: GST Invoice, Tax Registered, Store Receipt</small>
+          <small style="color: ${theme.hintColor}; display: block; margin-top: 6px;">
+            Examples: GST Invoice, Tax Registered, Store Receipt
+          </small>
         </div>
 
         <div style="
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 10px;
+          margin-bottom: 20px;
         ">
           <button id="save-bill-settings" style="
             padding: 10px;
-            background: #d92e2e;
+            background: ${theme.saveBg};
             color: white;
             border: none;
             border-radius: 4px;
@@ -157,9 +184,9 @@ const BillSettings = (() => {
           </button>
           <button id="reset-bill-settings" style="
             padding: 10px;
-            background: #f5f5f5;
-            color: #333;
-            border: 1px solid #ddd;
+            background: ${theme.resetBg};
+            color: ${theme.resetText};
+            border: 1px solid ${theme.resetBorder};
             border-radius: 4px;
             font-weight: 600;
             cursor: pointer;
@@ -170,49 +197,43 @@ const BillSettings = (() => {
         </div>
 
         <div style="
-          margin-top: 15px;
-          padding: 10px;
-          background: #f9f9f9;
+          padding: 15px;
+          background: ${theme.previewBg};
+          border-left: 3px solid ${theme.saveBg};
           border-radius: 4px;
-          font-size: 12px;
-          color: #666;
-          border-left: 3px solid #d92e2e;
+          font-size: 13px;
+          color: ${theme.textColor};
         ">
           <strong>Preview:</strong><br/>
-          <span id="preview-title">${settings.billTitle}</span><br/>
-          <span id="preview-subtitle" style="font-size: 11px; color: #999;">${settings.billSubtitle || '(no subtitle)'}</span>
+          <div id="preview-title" style="
+            font-size: 14px;
+            font-weight: 700;
+            color: ${theme.saveBg};
+            margin: 8px 0 4px;
+          ">${settings.billTitle}</div>
+          <div id="preview-subtitle" style="
+            font-size: 12px;
+            color: ${theme.hintColor};
+          ">${settings.billSubtitle || '(no subtitle)'}</div>
         </div>
       </div>
     `;
   }
 
-  // Hide/close settings panel
-  function closePanel() {
-    const panel = document.querySelector('.bill-settings-panel');
-    if (panel) {
-      panel.closest('div').remove();
-    }
-  }
-
-  // Show settings panel
   function showPanel() {
-    // Remove existing panel if any
     const existing = document.querySelector('.bill-settings-panel');
-    if (existing) existing.remove();
+    if (existing) existing.closest('div').remove();
 
-    // Create and add new panel
     const container = document.createElement('div');
     container.innerHTML = createSettingsPanel();
     document.body.appendChild(container);
 
-    // Bind events
     const titleInput = document.getElementById('bill-title-input');
     const subtitleInput = document.getElementById('bill-subtitle-input');
     const saveBtn = document.getElementById('save-bill-settings');
     const resetBtn = document.getElementById('reset-bill-settings');
     const closeBtn = document.getElementById('close-bill-settings');
 
-    // Live preview
     titleInput.addEventListener('input', () => {
       document.getElementById('preview-title').textContent = titleInput.value || 'Bill Title';
     });
@@ -221,65 +242,38 @@ const BillSettings = (() => {
       document.getElementById('preview-subtitle').textContent = subtitleInput.value || '(no subtitle)';
     });
 
-    // Save settings
     saveBtn.addEventListener('click', () => {
-      const settings = getSettings();
-      settings.billTitle = titleInput.value.trim() || defaults.billTitle;
-      settings.billSubtitle = subtitleInput.value.trim();
+      const newSettings = {
+        billTitle: titleInput.value.trim() || defaults.billTitle,
+        billSubtitle: subtitleInput.value.trim(),
+      };
 
-      if (saveSettings(settings)) {
-        // Update the global DATA object if available
-        if (window.ALFAROOQ_POS_DATA?.RESTAURANT) {
-          window.ALFAROOQ_POS_DATA.RESTAURANT.billTitle = settings.billTitle;
-          window.ALFAROOQ_POS_DATA.RESTAURANT.billSubtitle = settings.billSubtitle;
-        }
+      saveSettings(newSettings);
 
-        saveBtn.textContent = '✓ Saved!';
-        saveBtn.style.background = '#16803d';
-        setTimeout(() => {
-          saveBtn.textContent = 'Save Settings';
-          saveBtn.style.background = '#d92e2e';
-        }, 2000);
+      if (window.ALFAROOQ_POS_DATA?.RESTAURANT) {
+        window.ALFAROOQ_POS_DATA.RESTAURANT.billTitle = newSettings.billTitle;
+        window.ALFAROOQ_POS_DATA.RESTAURANT.billSubtitle = newSettings.billSubtitle;
       }
+
+      saveBtn.textContent = '✓ Saved!';
+      const theme = getThemeStyles();
+      saveBtn.style.background = '#16803d';
+      setTimeout(() => {
+        saveBtn.textContent = 'Save Settings';
+        saveBtn.style.background = theme.saveBg;
+      }, 2000);
     });
 
-    // Reset settings
     resetBtn.addEventListener('click', () => {
       if (confirm('Reset bill settings to defaults?')) {
         resetToDefaults();
-        window.location.reload(); // Reload to apply changes
+        window.location.reload();
       }
     });
 
-    // Close panel
     closeBtn.addEventListener('click', () => {
       container.remove();
     });
-  }
-
-  // Create a floating button to open settings
-  function addSettingsButton() {
-    const btn = document.createElement('button');
-    btn.textContent = '⚙️ Bill Settings';
-    btn.style.cssText = `
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      padding: 12px 16px;
-      background: #d92e2e;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 14px;
-      z-index: 9999;
-      font-family: Poppins, sans-serif;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    `;
-
-    btn.addEventListener('click', showPanel);
-    document.body.appendChild(btn);
   }
 
   return {
@@ -289,13 +283,8 @@ const BillSettings = (() => {
     saveSettings,
     resetToDefaults,
     showPanel,
-    closePanel,
-    addSettingsButton,
   };
 })();
-
-// Settings button is now added from the menu, not automatically
-// This allows it to be integrated into the admin navigation
 
 // Keyboard shortcut: Ctrl+Shift+S to open settings
 document.addEventListener('keydown', (e) => {

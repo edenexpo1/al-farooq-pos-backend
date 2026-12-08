@@ -6,60 +6,90 @@
 (function() {
   'use strict';
 
-  // Wait for app to be ready
-  const checkApp = setInterval(() => {
+  // Monitor for navigation element and add Settings button
+  let attempts = 0;
+  const maxAttempts = 100;
+
+  const addSettingsButton = () => {
+    attempts++;
+
+    // Find the navigation - try multiple selectors
     const nav = document.querySelector('nav');
-    if (!nav) return;
+    if (!nav) {
+      if (attempts < maxAttempts) {
+        setTimeout(addSettingsButton, 300);
+      }
+      return;
+    }
 
-    clearInterval(checkApp);
-    addSettingsToMenu();
-  }, 100);
+    // Check if already added
+    if (nav.querySelector('[data-page="settings"]')) {
+      bindSettingsClick();
+      return;
+    }
 
-  function addSettingsToMenu() {
-    const nav = document.querySelector('nav');
-    if (!nav) return;
-
-    // Check if Settings already added
-    if (nav.querySelector('[data-page="settings"]')) return;
-
-    // Find a button to clone (for styling consistency)
-    const existingBtn = nav.querySelector('[data-page]');
-    if (!existingBtn) return;
+    // Find existing button to use as template
+    const existingBtn = nav.querySelector('button[data-page]');
+    if (!existingBtn) {
+      if (attempts < maxAttempts) {
+        setTimeout(addSettingsButton, 300);
+      }
+      return;
+    }
 
     // Create Settings button
-    const settingsBtn = existingBtn.cloneNode(true);
+    const settingsBtn = document.createElement('button');
     settingsBtn.setAttribute('data-page', 'settings');
-    settingsBtn.className = 'active'; // Will be set by existing click handlers
+    settingsBtn.className = existingBtn.className;
+    settingsBtn.style.cssText = existingBtn.style.cssText;
 
-    // Update icon and text
-    const icon = settingsBtn.querySelector('.nav-icon');
-    if (icon) icon.textContent = '⚙';
+    // Create icon and label
+    const icon = document.createElement('span');
+    icon.className = existingBtn.querySelector('.nav-icon')?.className || 'nav-icon';
+    icon.textContent = '⚙';
 
-    const label = settingsBtn.textContent;
-    settingsBtn.textContent = '';
-    if (icon) settingsBtn.appendChild(icon);
+    settingsBtn.appendChild(icon);
     settingsBtn.appendChild(document.createTextNode('Settings'));
 
-    // Add before Sign out or at the end
-    const signout = nav.querySelector('button:last-of-type');
-    if (signout && signout.textContent.includes('Sign out')) {
-      nav.insertBefore(settingsBtn, signout);
+    // Find where to insert (before Sign out)
+    const signoutBtn = Array.from(nav.querySelectorAll('button')).find(
+      btn => btn.textContent.includes('Sign out')
+    );
+
+    if (signoutBtn) {
+      nav.insertBefore(settingsBtn, signoutBtn);
     } else {
       nav.appendChild(settingsBtn);
     }
 
-    // Add click handler
-    settingsBtn.addEventListener('click', (e) => {
+    // Bind click handler
+    bindSettingsClick();
+  };
+
+  const bindSettingsClick = () => {
+    const btn = document.querySelector('[data-page="settings"]');
+    if (!btn) return;
+
+    btn.addEventListener('click', (e) => {
       e.preventDefault();
+
+      // Simulate menu click to trigger page change
+      btn.classList.add('active');
+
+      // Update other buttons
+      document.querySelectorAll('nav [data-page]').forEach(b => {
+        if (b !== btn) b.classList.remove('active');
+      });
+
       showSettingsPage();
     });
-  }
+  };
 
-  function showSettingsPage() {
+  const showSettingsPage = () => {
     const content = document.querySelector('#content');
     if (!content) return;
 
-    const settings = BillSettings?.getSettings?.() || {};
+    const settings = window.BillSettings?.getSettings?.() || {};
 
     content.innerHTML = `
       <div style="padding: 20px; max-width: 600px;">
@@ -178,52 +208,65 @@
       </div>
     `;
 
-    // Bind events
-    const titleInput = document.getElementById('admin-bill-title');
-    const subtitleInput = document.getElementById('admin-bill-subtitle');
-    const saveBtn = document.getElementById('admin-save-settings');
-    const resetBtn = document.getElementById('admin-reset-settings');
+    // Bind input handlers
+    setTimeout(() => {
+      const titleInput = document.getElementById('admin-bill-title');
+      const subtitleInput = document.getElementById('admin-bill-subtitle');
+      const saveBtn = document.getElementById('admin-save-settings');
+      const resetBtn = document.getElementById('admin-reset-settings');
 
-    // Live preview
-    titleInput.addEventListener('input', () => {
-      document.getElementById('admin-preview-title').textContent = titleInput.value || 'Bill Title';
-    });
+      if (!titleInput) return;
 
-    subtitleInput.addEventListener('input', () => {
-      document.getElementById('admin-preview-subtitle').textContent = subtitleInput.value || '(no subtitle)';
-    });
-
-    // Save settings
-    saveBtn.addEventListener('click', () => {
-      if (!window.BillSettings) {
-        alert('Bill Settings not loaded. Please refresh the page.');
-        return;
-      }
-
-      const newSettings = {
-        billTitle: titleInput.value.trim() || 'TAX INVOICE',
-        billSubtitle: subtitleInput.value.trim(),
-      };
-
-      window.BillSettings.saveSettings({
-        ...window.BillSettings.getSettings(),
-        ...newSettings,
+      // Live preview
+      titleInput.addEventListener('input', () => {
+        document.getElementById('admin-preview-title').textContent = titleInput.value || 'Bill Title';
       });
 
-      saveBtn.textContent = '✓ Saved!';
-      saveBtn.style.background = '#16803d';
-      setTimeout(() => {
-        saveBtn.textContent = 'Save Settings';
-        saveBtn.style.background = '#d92e2e';
-      }, 2000);
-    });
-
-    // Reset settings
-    resetBtn.addEventListener('click', () => {
-      if (confirm('Reset bill settings to defaults?')) {
-        window.BillSettings?.resetToDefaults?.();
-        location.reload();
+      if (subtitleInput) {
+        subtitleInput.addEventListener('input', () => {
+          document.getElementById('admin-preview-subtitle').textContent = subtitleInput.value || '(no subtitle)';
+        });
       }
-    });
-  }
+
+      // Save
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          if (!window.BillSettings) {
+            alert('Bill Settings not loaded. Please refresh.');
+            return;
+          }
+
+          const newSettings = {
+            billTitle: titleInput.value.trim() || 'TAX INVOICE',
+            billSubtitle: subtitleInput?.value?.trim() || '',
+          };
+
+          window.BillSettings.saveSettings({
+            ...window.BillSettings.getSettings(),
+            ...newSettings,
+          });
+
+          saveBtn.textContent = '✓ Saved!';
+          saveBtn.style.background = '#16803d';
+          setTimeout(() => {
+            saveBtn.textContent = 'Save Settings';
+            saveBtn.style.background = '#d92e2e';
+          }, 2000);
+        });
+      }
+
+      // Reset
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          if (confirm('Reset to defaults?')) {
+            window.BillSettings?.resetToDefaults?.();
+            location.reload();
+          }
+        });
+      }
+    }, 100);
+  };
+
+  // Start checking for nav
+  addSettingsButton();
 })();

@@ -296,3 +296,11 @@ const BillSettings = (() => {
 
 // Settings button is now added from the menu, not automatically
 // This allows it to be integrated into the admin navigation
+
+// Keyboard shortcut: Ctrl+Shift+S to open settings
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.shiftKey && e.code === 'KeyS') {
+    e.preventDefault();
+    BillSettings.showPanel();
+  }
+});

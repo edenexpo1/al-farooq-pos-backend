@@ -79,18 +79,21 @@ const BillSettings = (() => {
           padding-bottom: 10px;
         ">
           <h3 style="margin: 0; font-size: 16px; color: #333;">⚙️ Bill Settings</h3>
-          <button id="close-bill-settings" style="
-            background: none;
-            border: none;
-            font-size: 20px;
+          <button id="close-bill-settings" title="Close settings" style="
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            font-size: 24px;
             cursor: pointer;
             padding: 0;
-            width: 24px;
-            height: 24px;
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
             display: flex;
             align-items: center;
             justify-content: center;
-          ">×</button>
+            color: #333;
+            font-weight: bold;
+          ">✕</button>
         </div>
 
         <div style="margin-bottom: 15px;">
@@ -181,6 +184,14 @@ const BillSettings = (() => {
         </div>
       </div>
     `;
+  }
+
+  // Hide/close settings panel
+  function closePanel() {
+    const panel = document.querySelector('.bill-settings-panel');
+    if (panel) {
+      panel.closest('div').remove();
+    }
   }
 
   // Show settings panel
@@ -278,6 +289,7 @@ const BillSettings = (() => {
     saveSettings,
     resetToDefaults,
     showPanel,
+    closePanel,
     addSettingsButton,
   };
 })();

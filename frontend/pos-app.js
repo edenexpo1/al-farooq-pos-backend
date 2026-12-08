@@ -435,6 +435,11 @@
   }
 
   function printThermalBill(o) {
+    // Close Bill Settings panel if open
+    if (window.BillSettings?.closePanel) {
+      window.BillSettings.closePanel();
+    }
+
     const w = window.open('', '_blank', 'width=420,height=680,noopener,noreferrer');
     if (!w) {
       ctx.toast('Allow pop-ups to print this bill.');

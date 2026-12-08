@@ -1,88 +1,77 @@
 /**
  * Admin Settings Menu Integration
- * Adds Settings option to the admin menu and handles settings page rendering
+ * Adds Settings option to the admin menu between Payments and Sign out
  */
 
 (function() {
   'use strict';
 
-  // Monitor for navigation element and add Settings button
-  let attempts = 0;
-  const maxAttempts = 100;
-
-  const addSettingsButton = () => {
-    attempts++;
-
-    // Find the navigation - try multiple selectors
+  // Keep checking and ensuring Settings button exists
+  const ensureSettingsButton = () => {
     const nav = document.querySelector('nav');
-    if (!nav) {
-      if (attempts < maxAttempts) {
-        setTimeout(addSettingsButton, 300);
-      }
-      return;
-    }
+    if (!nav) return;
 
-    // Check if already added
+    // Check if already exists
     if (nav.querySelector('[data-page="settings"]')) {
-      bindSettingsClick();
-      return;
+      return; // Already there
     }
 
-    // Find existing button to use as template
-    const existingBtn = nav.querySelector('button[data-page]');
-    if (!existingBtn) {
-      if (attempts < maxAttempts) {
-        setTimeout(addSettingsButton, 300);
-      }
-      return;
-    }
+    // Find Payments button
+    const paymentsBtn = Array.from(nav.querySelectorAll('button')).find(
+      btn => btn.textContent.includes('Payments')
+    );
 
-    // Create Settings button
-    const settingsBtn = document.createElement('button');
-    settingsBtn.setAttribute('data-page', 'settings');
-    settingsBtn.className = existingBtn.className;
-    settingsBtn.style.cssText = existingBtn.style.cssText;
-
-    // Create icon and label
-    const icon = document.createElement('span');
-    icon.className = existingBtn.querySelector('.nav-icon')?.className || 'nav-icon';
-    icon.textContent = '⚙';
-
-    settingsBtn.appendChild(icon);
-    settingsBtn.appendChild(document.createTextNode('Settings'));
-
-    // Find where to insert (before Sign out)
+    // Find Sign out button
     const signoutBtn = Array.from(nav.querySelectorAll('button')).find(
       btn => btn.textContent.includes('Sign out')
     );
 
-    if (signoutBtn) {
-      nav.insertBefore(settingsBtn, signoutBtn);
-    } else {
-      nav.appendChild(settingsBtn);
+    if (!paymentsBtn || !signoutBtn) return; // Can't find reference buttons
+
+    // Find a template button for styling
+    const templateBtn = nav.querySelector('button[data-page]') || paymentsBtn;
+
+    // Create Settings button
+    const settingsBtn = document.createElement('button');
+    settingsBtn.setAttribute('data-page', 'settings');
+
+    // Copy styling from template
+    if (templateBtn.className) {
+      settingsBtn.className = templateBtn.className;
     }
 
-    // Bind click handler
-    bindSettingsClick();
+    // Create the button content (icon + text)
+    const style = templateBtn.style.cssText;
+    if (style) {
+      settingsBtn.style.cssText = style;
+    }
+
+    // Add icon span
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'nav-icon';
+    iconSpan.textContent = '⚙';
+
+    settingsBtn.appendChild(iconSpan);
+    settingsBtn.appendChild(document.createTextNode('Settings'));
+
+    // Insert between Payments and Sign out
+    signoutBtn.parentNode.insertBefore(settingsBtn, signoutBtn);
+
+    // Add click handler
+    settingsBtn.addEventListener('click', handleSettingsClick);
   };
 
-  const bindSettingsClick = () => {
-    const btn = document.querySelector('[data-page="settings"]');
-    if (!btn) return;
+  const handleSettingsClick = (e) => {
+    e.preventDefault();
 
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-
-      // Simulate menu click to trigger page change
-      btn.classList.add('active');
-
-      // Update other buttons
-      document.querySelectorAll('nav [data-page]').forEach(b => {
-        if (b !== btn) b.classList.remove('active');
-      });
-
-      showSettingsPage();
+    // Set active state
+    document.querySelectorAll('nav [data-page]').forEach(btn => {
+      btn.classList.remove('active');
     });
+    e.target.closest('button').classList.add('active');
+
+    // Show settings page
+    showSettingsPage();
   };
 
   const showSettingsPage = () => {
@@ -93,25 +82,20 @@
 
     content.innerHTML = `
       <div style="padding: 20px; max-width: 600px;">
-        <h2 style="margin-top: 0; color: #333;">Settings</h2>
+        <h2 style="margin-top: 0; color: #333;">Bill Settings</h2>
 
         <div style="
           background: white;
           border: 1px solid #ddd;
           border-radius: 8px;
           padding: 20px;
-          margin-bottom: 20px;
         ">
-          <h3 style="margin-top: 0; color: #333; border-bottom: 1px solid #eee; padding-bottom: 10px;">
-            🧾 Bill Customization
-          </h3>
-
           <div style="margin-bottom: 20px;">
             <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #555;">
               Bill Title (appears on receipt)
             </label>
             <input
-              id="admin-bill-title"
+              id="bill-title-field"
               type="text"
               value="${settings.billTitle || 'TAX INVOICE'}"
               style="
@@ -134,7 +118,7 @@
               Bill Subtitle (optional)
             </label>
             <input
-              id="admin-bill-subtitle"
+              id="bill-subtitle-field"
               type="text"
               value="${settings.billSubtitle || ''}"
               style="
@@ -158,7 +142,7 @@
             gap: 10px;
             margin-bottom: 20px;
           ">
-            <button id="admin-save-settings" style="
+            <button id="save-bill-btn" style="
               padding: 10px;
               background: #d92e2e;
               color: white;
@@ -170,7 +154,7 @@
             ">
               Save Settings
             </button>
-            <button id="admin-reset-settings" style="
+            <button id="reset-bill-btn" style="
               padding: 10px;
               background: #f5f5f5;
               color: #333;
@@ -193,13 +177,13 @@
             color: #666;
           ">
             <strong style="color: #333;">Preview:</strong><br/>
-            <div id="admin-preview-title" style="
+            <div id="preview-title" style="
               font-size: 14px;
               font-weight: 700;
               color: #d92e2e;
               margin: 8px 0 4px;
             ">${settings.billTitle || 'TAX INVOICE'}</div>
-            <div id="admin-preview-subtitle" style="
+            <div id="preview-subtitle" style="
               font-size: 12px;
               color: #999;
             ">${settings.billSubtitle || '(no subtitle)'}</div>
@@ -208,37 +192,35 @@
       </div>
     `;
 
-    // Bind input handlers
+    // Bind handlers after render
     setTimeout(() => {
-      const titleInput = document.getElementById('admin-bill-title');
-      const subtitleInput = document.getElementById('admin-bill-subtitle');
-      const saveBtn = document.getElementById('admin-save-settings');
-      const resetBtn = document.getElementById('admin-reset-settings');
+      const titleField = document.getElementById('bill-title-field');
+      const subtitleField = document.getElementById('bill-subtitle-field');
+      const saveBtn = document.getElementById('save-bill-btn');
+      const resetBtn = document.getElementById('reset-bill-btn');
 
-      if (!titleInput) return;
-
-      // Live preview
-      titleInput.addEventListener('input', () => {
-        document.getElementById('admin-preview-title').textContent = titleInput.value || 'Bill Title';
-      });
-
-      if (subtitleInput) {
-        subtitleInput.addEventListener('input', () => {
-          document.getElementById('admin-preview-subtitle').textContent = subtitleInput.value || '(no subtitle)';
+      if (titleField) {
+        titleField.addEventListener('input', () => {
+          document.getElementById('preview-title').textContent = titleField.value || 'Bill Title';
         });
       }
 
-      // Save
+      if (subtitleField) {
+        subtitleField.addEventListener('input', () => {
+          document.getElementById('preview-subtitle').textContent = subtitleField.value || '(no subtitle)';
+        });
+      }
+
       if (saveBtn) {
         saveBtn.addEventListener('click', () => {
           if (!window.BillSettings) {
-            alert('Bill Settings not loaded. Please refresh.');
+            alert('Settings not ready. Please refresh.');
             return;
           }
 
           const newSettings = {
-            billTitle: titleInput.value.trim() || 'TAX INVOICE',
-            billSubtitle: subtitleInput?.value?.trim() || '',
+            billTitle: (titleField?.value || '').trim() || 'TAX INVOICE',
+            billSubtitle: (subtitleField?.value || '').trim(),
           };
 
           window.BillSettings.saveSettings({
@@ -255,7 +237,6 @@
         });
       }
 
-      // Reset
       if (resetBtn) {
         resetBtn.addEventListener('click', () => {
           if (confirm('Reset to defaults?')) {
@@ -264,9 +245,39 @@
           }
         });
       }
-    }, 100);
+    }, 50);
   };
 
-  // Start checking for nav
-  addSettingsButton();
+  // Use MutationObserver to watch for nav changes and keep Settings button in sync
+  const observer = new MutationObserver(() => {
+    ensureSettingsButton();
+  });
+
+  // Start observing once DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      ensureSettingsButton();
+
+      const nav = document.querySelector('nav');
+      if (nav) {
+        observer.observe(nav, {
+          childList: true,
+          subtree: true,
+        });
+      }
+    });
+  } else {
+    ensureSettingsButton();
+
+    const nav = document.querySelector('nav');
+    if (nav) {
+      observer.observe(nav, {
+        childList: true,
+        subtree: true,
+      });
+    }
+  }
+
+  // Also check periodically as fallback
+  setInterval(ensureSettingsButton, 1000);
 })();

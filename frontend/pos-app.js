@@ -488,12 +488,16 @@
           </div>`
         : '';
 
+    const billTitle = DATA.RESTAURANT.billTitle || 'RECEIPT';
+    const billSubtitle = DATA.RESTAURANT.billSubtitle || '';
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Bill #${no}</title><style>
       *{box-sizing:border-box}
       body{font:12px/1.45 'Poppins',Arial,sans-serif;color:#111;width:72mm;margin:10px auto;padding:0 2mm}
       .head{text-align:center;padding-bottom:8px;border-bottom:1px dashed #999}
       .head h1{margin:0;font-size:18px;letter-spacing:.05em}
       .head p{margin:2px 0 0;font-size:10px;letter-spacing:.08em;color:#555}
+      .bill-type{text-align:center;font-size:10px;font-weight:700;letter-spacing:.08em;color:#d92e2e;padding:4px 0;margin-bottom:4px}
+      .bill-subtype{text-align:center;font-size:9px;color:#666;letter-spacing:.05em;padding:2px 0 4px}
       .meta{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #999}
       .badge{font-size:9px;font-weight:700;padding:2px 6px;border:1px solid #d92e2e;color:#d92e2e;border-radius:4px}
       .cust{padding:8px 0;border-bottom:1px dashed #999;font-size:11px}
@@ -507,6 +511,8 @@
       @media print{@page{size:72mm auto;margin:2mm}}
     </style></head><body>
       <div class="head"><h1>${esc(DATA.RESTAURANT.name)}</h1><p>${esc(DATA.RESTAURANT.sub)}</p></div>
+      <div class="bill-type">${esc(billTitle)}</div>
+      ${billSubtitle ? `<div class="bill-subtype">${esc(billSubtitle)}</div>` : ''}
       <div class="meta"><div><b>Order #${no}</b><div style="font-size:10px;color:#666">${esc(dt)}</div></div><span class="badge">${esc(typeBadge)}</span></div>
       ${custBlock}
       <table><thead><tr><th>QTY</th><th>ITEM</th><th>AMT</th></tr></thead><tbody>${rows}</tbody></table>

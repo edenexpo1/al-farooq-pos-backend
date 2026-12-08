@@ -352,6 +352,8 @@
       brandName: 'Al-Farooq',
       tagline: 'Chinese Restaurant',
       footer: 'Thank you, visit again!',
+      billTitle: 'TAX INVOICE',
+      billSubtitle: 'GST Invoice',
     },
     CATEGORY_ORDER,
     TABLES,

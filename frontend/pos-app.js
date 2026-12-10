@@ -53,6 +53,9 @@
     settlementMethod: 'Cash',
     settlementDiscount: 0,
     settlementDiscountType: 'amount',
+    billDiscountOrderNo: null,
+    billDiscount: 0,
+    billDiscountType: 'amount',
     activeCategory: 'Rice',
     cart: [],
     cartType: 'takeaway', // takeaway | delivery
@@ -2046,6 +2049,22 @@
     const extrasTotal = extras.reduce((s, c) => s + Number(c.amount || 0), 0);
     const subtotal = orderSubtotal(o.items);
 
+    // Bill-screen discount state (persists while bill is open)
+    if (ui.billDiscountOrderNo !== no) {
+      ui.billDiscountOrderNo = no;
+      ui.billDiscount = 0;
+      ui.billDiscountType = 'amount';
+    }
+    const bDiscVal = Number(ui.billDiscount || 0);
+    const bDiscType = ui.billDiscountType || 'amount';
+    const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+    const bBase = subtotal + extrasTotal;
+    const bDiscRupees = bDiscType === 'complimentary' ? bBase
+      : bDiscType === 'percent' ? round2(bBase * Math.min(bDiscVal, 100) / 100)
+      : Math.min(bDiscVal, bBase);
+    const bTotal = Math.max(0, round2(bBase - bDiscRupees));
+    const hasDiscount = bDiscRupees > 0;
+
     frame.innerHTML = `
       <header class="pos-topbar">
         <button type="button" class="pos-icon-btn" id="pos-bill-close" aria-label="Close">✕</button>
@@ -2114,8 +2133,35 @@
 
           <div class="pos-receipt-total">
             <span style="font-size:14px;font-weight:700;color:var(--pos-muted)">TOTAL</span>
-            <strong>${money(o.total)}</strong>
+            <strong${hasDiscount ? ' style="text-decoration:line-through;color:var(--pos-muted);font-size:14px"' : ''}>${money(bBase)}</strong>
           </div>
+
+          ${!isOrderPaid(o) ? `
+          <div style="border-top:1px dashed #d6d3d1;padding:10px 0 4px;margin-top:4px">
+            <div style="font-size:9.5px;font-weight:700;color:var(--pos-muted);letter-spacing:.06em;margin-bottom:8px">DISCOUNT</div>
+            <div style="display:flex;gap:6px;margin-bottom:8px">
+              <button type="button" data-bill-disc-type="amount" class="pos-disc-type-btn${bDiscType === 'amount' ? ' active' : ''}"
+                style="flex:1;padding:7px 0;border-radius:10px;border:1.5px solid ${bDiscType === 'amount' ? 'var(--pos-red)' : 'var(--pos-border)'};background:${bDiscType === 'amount' ? 'var(--pos-red)' : 'transparent'};color:${bDiscType === 'amount' ? '#fff' : 'var(--pos-ink)'};font-size:12px;font-weight:700;cursor:pointer">₹ Flat</button>
+              <button type="button" data-bill-disc-type="percent" class="pos-disc-type-btn${bDiscType === 'percent' ? ' active' : ''}"
+                style="flex:1;padding:7px 0;border-radius:10px;border:1.5px solid ${bDiscType === 'percent' ? 'var(--pos-red)' : 'var(--pos-border)'};background:${bDiscType === 'percent' ? 'var(--pos-red)' : 'transparent'};color:${bDiscType === 'percent' ? '#fff' : 'var(--pos-ink)'};font-size:12px;font-weight:700;cursor:pointer">% Off</button>
+              <button type="button" data-bill-disc-type="complimentary" class="pos-disc-type-btn${bDiscType === 'complimentary' ? ' active' : ''}"
+                style="flex:1;padding:7px 0;border-radius:10px;border:1.5px solid ${bDiscType === 'complimentary' ? 'var(--pos-red)' : 'var(--pos-border)'};background:${bDiscType === 'complimentary' ? 'var(--pos-red)' : 'transparent'};color:${bDiscType === 'complimentary' ? '#fff' : 'var(--pos-ink)'};font-size:12px;font-weight:700;cursor:pointer">Free</button>
+            </div>
+            ${bDiscType !== 'complimentary' ? `
+            <input id="pos-bill-disc-input" type="number" min="0" max="${bDiscType === 'percent' ? 100 : 99999}" placeholder="0"
+              value="${bDiscVal > 0 ? bDiscVal : ''}"
+              style="width:100%;padding:9px 12px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:15px;background:transparent;color:var(--pos-ink);outline:none;box-sizing:border-box;margin-bottom:6px">
+            ` : ''}
+            ${hasDiscount ? `
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;font-weight:700;color:var(--pos-green)">
+              <span>Discount ${bDiscType === 'percent' ? `(${bDiscVal}%)` : bDiscType === 'complimentary' ? '(Free)' : ''}</span>
+              <span>−₹${bDiscRupees}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0 2px;font-size:16px;font-weight:800;color:var(--pos-ink)">
+              <span>To collect</span><span style="color:var(--pos-red)">₹${bTotal}</span>
+            </div>` : ''}
+          </div>
+          ` : ''}
 
           ${o.paymentMethod && isOrderPaid(o) ? `
           <div style="text-align:center;font-size:12px;color:var(--pos-muted);padding:6px 0;border-top:1px dashed #d6d3d1;margin-top:4px">
@@ -2124,6 +2170,7 @@
 
           ${!isOrderPaid(o) ? `
           <div style="border-top:1px dashed #d6d3d1;padding:10px 0 4px;margin-top:8px">
+            <div style="font-size:9.5px;font-weight:700;color:var(--pos-muted);letter-spacing:.06em;margin-bottom:8px">EXTRA CHARGES</div>
             <div style="display:grid;grid-template-columns:1fr 72px 48px;gap:6px;align-items:center;margin-bottom:8px">
               <input id="pos-extra-label" type="text" placeholder="Label" maxlength="40"
                 style="min-width:0;padding:8px 10px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:13px;background:transparent;color:var(--pos-ink);outline:none">
@@ -2168,6 +2215,31 @@
       render();
     };
 
+    // Bill-screen discount type toggle buttons
+    frame.querySelectorAll('[data-bill-disc-type]').forEach(btn => {
+      btn.onclick = () => {
+        ui.billDiscountType = btn.dataset.billDiscType;
+        ui.billDiscount = 0;
+        render();
+        setTimeout(() => frame.querySelector('#pos-bill-disc-input')?.focus(), 50);
+      };
+    });
+    // Bill-screen discount input — live update (debounced to avoid heavy re-renders mid-typing)
+    const billDiscInput = frame.querySelector('#pos-bill-disc-input');
+    if (billDiscInput) {
+      let discDebounce;
+      billDiscInput.oninput = () => {
+        ui.billDiscount = Number(billDiscInput.value) || 0;
+        clearTimeout(discDebounce);
+        discDebounce = setTimeout(() => render(), 400);
+      };
+      billDiscInput.onblur = () => {
+        clearTimeout(discDebounce);
+        ui.billDiscount = Number(billDiscInput.value) || 0;
+        render();
+      };
+    }
+
     // Add charge button (only present for unpaid bills)
     const extraAddBtn = frame.querySelector('#pos-extra-add');
     const extraLabelInput = frame.querySelector('#pos-extra-label');
@@ -2208,8 +2280,9 @@
       frame.querySelector('#pos-bill-pay-now').onclick = () => {
         ui.settlementOrderNo = no;
         ui.settlementMethod = 'Cash';
-        ui.settlementDiscount = 0;
-        ui.settlementDiscountType = 'amount';
+        // Pre-populate settlement modal with whatever discount was set on the bill screen
+        ui.settlementDiscount = ui.billDiscountOrderNo === no ? (ui.billDiscount || 0) : 0;
+        ui.settlementDiscountType = ui.billDiscountOrderNo === no ? (ui.billDiscountType || 'amount') : 'amount';
         render();
       };
     }
@@ -2767,6 +2840,9 @@
       ui.settlementMethod = 'Cash';
       ui.settlementDiscount = 0;
       ui.settlementDiscountType = 'amount';
+      ui.billDiscountOrderNo = null;
+      ui.billDiscount = 0;
+      ui.billDiscountType = 'amount';
       navigate('bill', { orderNo: paidNo, billFresh: false }, false);
       saveState();
     };

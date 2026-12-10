@@ -144,6 +144,10 @@
     return tableAreaOf(tableNo) === 'non-ac' ? 'Non-AC' : 'AC';
   }
 
+  function isDesktopWide() {
+    return window.innerWidth >= 1024;
+  }
+
   function targetArea() {
     const t = ui.menuTarget;
     if (!t) return 'non-ac';
@@ -440,7 +444,7 @@
       window.BillSettings.closePanel();
     }
 
-    const w = window.open('', '_blank', 'width=420,height=680,noopener,noreferrer');
+    const w = window.open('', '_blank', 'width=420,height=680');
     if (!w) {
       ctx.toast('Allow pop-ups to print this bill.');
       return;
@@ -1378,61 +1382,100 @@
         ${showCustomerBtn ? `<button type="button" class="pos-pill-btn" id="pos-menu-cust">Customer</button>` : ''}
         <button type="button" class="pos-icon-btn" id="pos-home-btn">${ICON.home}</button>
       </header>
-      <div class="pos-menu-body">
-        <nav class="pos-cat-rail" id="pos-cat-rail">
-          ${cats
-            .map(
-              (c) => `<button type="button" class="pos-cat-btn ${ui.activeCategory === c ? 'active' : ''}" data-cat="${esc(c)}">
-                ${DATA.categoryIconSvg(c)}
-                <span>${esc(c)}</span>
-              </button>`
-            )
-            .join('')}
-        </nav>
-        <div class="pos-menu-list" id="pos-menu-list">
-          ${cats
-            .map((c) => {
-              const secItems = items.filter((m) => m.category === c);
-              return `<section data-sec-cat="${esc(c)}">
-                <div class="pos-menu-sec-head">
-                  <h3>${esc(c)}</h3>
-                  <span>${secItems.length} ${secItems.length === 1 ? 'item' : 'items'}</span>
-                </div>
-                ${secItems
-                  .map((m) => {
-                    const qty = itemCountInTarget(m.id);
-                    const variants = Array.isArray(m.variants) && m.variants.length ? m.variants : [];
-                    const marks = variants.length
-                      ? [...new Set(variants.map((v) => v.diet))].map((d) => DATA.foodMarkSvg(d)).join('')
-                      : DATA.foodMarkSvg(m.diet || 'Veg');
-                    const area = targetArea();
-                    const allPrices = variants.length
-                      ? variants.flatMap((v) => { const p = variantPrices(v, area); return [p.half, p.full, p.price]; }).filter((p) => p != null).map(Number)
-                      : [m.prices?.half, m.prices?.full, m.price].filter((p) => p != null).map(Number);
-                    const minPrice = allPrices.length ? Math.min(...allPrices) : 0;
-                    const hasMultiple =
-                      variants.length > 1 ||
-                      (variants[0] && variants[0].half != null && variants[0].full != null) ||
-                      (m.prices && m.prices.half != null && m.prices.full != null);
+      <div class="pos-menu-screen">
+        <div class="pos-menu-body">
+          <nav class="pos-cat-rail" id="pos-cat-rail">
+            ${cats
+              .map(
+                (c) => `<button type="button" class="pos-cat-btn ${ui.activeCategory === c ? 'active' : ''}" data-cat="${esc(c)}">
+                  ${DATA.categoryIconSvg(c)}
+                  <span>${esc(c)}</span>
+                </button>`
+              )
+              .join('')}
+          </nav>
+          <div class="pos-menu-list" id="pos-menu-list">
+            ${cats
+              .map((c) => {
+                const secItems = items.filter((m) => m.category === c);
+                return `<section data-sec-cat="${esc(c)}">
+                  <div class="pos-menu-sec-head">
+                    <h3>${esc(c)}</h3>
+                    <span>${secItems.length} ${secItems.length === 1 ? 'item' : 'items'}</span>
+                  </div>
+                  ${secItems
+                    .map((m) => {
+                      const qty = itemCountInTarget(m.id);
+                      const variants = Array.isArray(m.variants) && m.variants.length ? m.variants : [];
+                      const marks = variants.length
+                        ? [...new Set(variants.map((v) => v.diet))].map((d) => DATA.foodMarkSvg(d)).join('')
+                        : DATA.foodMarkSvg(m.diet || 'Veg');
+                      const area = targetArea();
+                      const allPrices = variants.length
+                        ? variants.flatMap((v) => { const p = variantPrices(v, area); return [p.half, p.full, p.price]; }).filter((p) => p != null).map(Number)
+                        : [m.prices?.half, m.prices?.full, m.price].filter((p) => p != null).map(Number);
+                      const minPrice = allPrices.length ? Math.min(...allPrices) : 0;
+                      const hasMultiple =
+                        variants.length > 1 ||
+                        (variants[0] && variants[0].half != null && variants[0].full != null) ||
+                        (m.prices && m.prices.half != null && m.prices.full != null);
 
-                    return `<div class="pos-item-card" data-open-dish="${esc(m.id)}">
-                      <div class="pos-item-art">
-                        ${m.image ? `<img src="${esc(m.image)}" alt="">` : DATA.plateArtSvg(m.category)}
-                        ${qty > 0 ? `<span class="pos-item-qty-badge">${qty}</span>` : ''}
-                      </div>
-                      <div class="pos-item-info">
-                        <strong>${esc(m.name)}</strong>
-                        <div class="pos-item-marks">${marks}</div>
-                        <div class="pos-item-price">${hasMultiple ? '<small>from </small>' : ''}${money(minPrice)}</div>
-                      </div>
-                      <button type="button" class="pos-add-circle" aria-label="Add ${esc(m.name)}">+</button>
-                    </div>`;
-                  })
-                  .join('')}
-              </section>`;
-            })
-            .join('')}
+                      return `<div class="pos-item-card" data-open-dish="${esc(m.id)}">
+                        <div class="pos-item-art">
+                          ${m.image ? `<img src="${esc(m.image)}" alt="">` : DATA.plateArtSvg(m.category)}
+                          ${qty > 0 ? `<span class="pos-item-qty-badge">${qty}</span>` : ''}
+                        </div>
+                        <div class="pos-item-info">
+                          <strong>${esc(m.name)}</strong>
+                          <div class="pos-item-marks">${marks}</div>
+                          <div class="pos-item-price">${hasMultiple ? '<small>from </small>' : ''}${money(minPrice)}</div>
+                        </div>
+                        <button type="button" class="pos-add-circle" aria-label="Add ${esc(m.name)}">+</button>
+                      </div>`;
+                    })
+                    .join('')}
+                </section>`;
+              })
+              .join('')}
+          </div>
         </div>
+        <aside class="pos-desktop-cart" id="pos-desktop-cart">
+          <div class="pos-desktop-cart-head">
+            <h3>Current order</h3>
+            <span>${cartCount} ${cartCount === 1 ? 'item' : 'items'}</span>
+          </div>
+          <div class="pos-desktop-cart-lines" id="pos-desktop-cart-lines">
+            ${
+              lines.length
+                ? lines
+                    .map((l, idx) => {
+                      const q = lineQty(l);
+                      const mark = l.diet === 'Veg' ? 'Veg' : l.diet === 'Egg' ? 'Egg' : 'Non-Veg';
+                      return `<div class="pos-dish-line">
+                        <div class="pos-dish-line-left">
+                          <div class="pos-dish-line-title">${DATA.foodMarkSvg(mark)}<span>${esc(lineDisplayName(l))}</span></div>
+                          <div class="pos-dish-line-sub">${esc(lineSubLabel(l))}</div>
+                        </div>
+                        <div class="pos-stepper">
+                          <button type="button" class="pos-step-btn ${q === 1 ? 'bin' : ''}" data-desk-cart-delta="-1" data-desk-cart-idx="${idx}">${q === 1 ? ICON.trash : '−'}</button>
+                          <span class="pos-step-val">${q}</span>
+                          <button type="button" class="pos-step-btn plus" data-desk-cart-delta="1" data-desk-cart-idx="${idx}">+</button>
+                        </div>
+                        <div class="pos-dish-line-amt">${money(lineTotal(l))}</div>
+                      </div>`;
+                    })
+                    .join('')
+                : '<div class="pos-empty">Tap a dish to add it to this order.</div>'
+            }
+          </div>
+          <div class="pos-desktop-cart-foot">
+            <div class="pos-desktop-cart-total">
+              <span>Total</span>
+              <strong>${money(cartTotal)}</strong>
+            </div>
+            <button type="button" class="pos-primary-btn" id="pos-desktop-cart-done" ${lines.length ? '' : 'disabled'}>Done · View order ›</button>
+          </div>
+        </aside>
       </div>
       ${
         cartCount > 0
@@ -1506,16 +1549,43 @@
       };
     });
 
+    const goToOrderOverview = () => {
+      if (ui.menuTarget.kind === 'order') {
+        navigate('dine', { orderNo: ui.menuTarget.orderNo }, false);
+      } else {
+        navigate('cart');
+      }
+    };
+
     const viewBtn = frame.querySelector('#pos-view-order');
-    if (viewBtn) {
-      viewBtn.onclick = () => {
-        if (ui.menuTarget.kind === 'order') {
-          navigate('dine', { orderNo: ui.menuTarget.orderNo }, false);
-        } else {
-          navigate('cart');
+    if (viewBtn) viewBtn.onclick = goToOrderOverview;
+
+    const doneBtn = frame.querySelector('#pos-desktop-cart-done');
+    if (doneBtn) doneBtn.onclick = goToOrderOverview;
+
+    frame.querySelectorAll('[data-desk-cart-delta]').forEach((b) => {
+      b.onclick = async () => {
+        const idx = Number(b.dataset.deskCartIdx);
+        const delta = Number(b.dataset.deskCartDelta);
+        const targetLines = getTargetLines();
+        const line = targetLines[idx];
+        if (!line) return;
+        const next = Math.min(99, lineQty(line) + delta);
+        if (next <= 0) targetLines.splice(idx, 1);
+        else {
+          line.quantity = next;
+          line.qty = next;
         }
+        if (ui.menuTarget.kind === 'order') {
+          const o = findOrderByNo(ui.menuTarget.orderNo);
+          if (o) {
+            recalcOrderTotals(o);
+            await saveState();
+          }
+        }
+        render();
       };
-    }
+    });
   }
 
   // ---------- Screen 8: Dish Pop-up ----------
@@ -2318,14 +2388,16 @@
 
         if (ui.menuTarget.kind === 'cart') {
           mergeCartLine(ui.cart, line);
-          navigate('cart', {}, false);
+          if (isDesktopWide()) render();
+          else navigate('cart', {}, false);
         } else if (ui.menuTarget.kind === 'order') {
           const o = findOrderByNo(ui.menuTarget.orderNo);
           if (o) {
             mergeCartLine(o.items, line);
             recalcOrderTotals(o);
             await saveState();
-            navigate('dine', { orderNo: orderNoOf(o) }, false);
+            if (isDesktopWide()) render();
+            else navigate('dine', { orderNo: orderNoOf(o) }, false);
           }
         } else if (ui.menuTarget.kind === 'table') {
           const tNo = ui.menuTarget.tableNo;
@@ -2343,7 +2415,12 @@
           });
           ctx.getState().orders.unshift(newOrder);
           await saveState();
-          navigate('dine', { orderNo: newOrder.no }, false);
+          if (isDesktopWide()) {
+            ui.menuTarget = { kind: 'order', orderNo: newOrder.no };
+            render();
+          } else {
+            navigate('dine', { orderNo: newOrder.no }, false);
+          }
         }
       };
     }

@@ -2049,22 +2049,6 @@
     const extrasTotal = extras.reduce((s, c) => s + Number(c.amount || 0), 0);
     const subtotal = orderSubtotal(o.items);
 
-    // Bill-screen discount state (persists while bill is open)
-    if (ui.billDiscountOrderNo !== no) {
-      ui.billDiscountOrderNo = no;
-      ui.billDiscount = 0;
-      ui.billDiscountType = 'amount';
-    }
-    const bDiscVal = Number(ui.billDiscount || 0);
-    const bDiscType = ui.billDiscountType || 'amount';
-    const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
-    const bBase = subtotal + extrasTotal;
-    const bDiscRupees = bDiscType === 'complimentary' ? bBase
-      : bDiscType === 'percent' ? round2(bBase * Math.min(bDiscVal, 100) / 100)
-      : Math.min(bDiscVal, bBase);
-    const bTotal = Math.max(0, round2(bBase - bDiscRupees));
-    const hasDiscount = bDiscRupees > 0;
-
     frame.innerHTML = `
       <header class="pos-topbar">
         <button type="button" class="pos-icon-btn" id="pos-bill-close" aria-label="Close">✕</button>
@@ -2133,35 +2117,8 @@
 
           <div class="pos-receipt-total">
             <span style="font-size:14px;font-weight:700;color:var(--pos-muted)">TOTAL</span>
-            <strong${hasDiscount ? ' style="text-decoration:line-through;color:var(--pos-muted);font-size:14px"' : ''}>${money(bBase)}</strong>
+            <strong>${money(o.total)}</strong>
           </div>
-
-          ${!isOrderPaid(o) ? `
-          <div style="border-top:1px dashed #d6d3d1;padding:10px 0 4px;margin-top:4px">
-            <div style="font-size:9.5px;font-weight:700;color:var(--pos-muted);letter-spacing:.06em;margin-bottom:8px">DISCOUNT</div>
-            <div style="display:flex;gap:6px;margin-bottom:8px">
-              <button type="button" data-bill-disc-type="amount" class="pos-disc-type-btn${bDiscType === 'amount' ? ' active' : ''}"
-                style="flex:1;padding:7px 0;border-radius:10px;border:1.5px solid ${bDiscType === 'amount' ? 'var(--pos-red)' : 'var(--pos-border)'};background:${bDiscType === 'amount' ? 'var(--pos-red)' : 'transparent'};color:${bDiscType === 'amount' ? '#fff' : 'var(--pos-ink)'};font-size:12px;font-weight:700;cursor:pointer">₹ Flat</button>
-              <button type="button" data-bill-disc-type="percent" class="pos-disc-type-btn${bDiscType === 'percent' ? ' active' : ''}"
-                style="flex:1;padding:7px 0;border-radius:10px;border:1.5px solid ${bDiscType === 'percent' ? 'var(--pos-red)' : 'var(--pos-border)'};background:${bDiscType === 'percent' ? 'var(--pos-red)' : 'transparent'};color:${bDiscType === 'percent' ? '#fff' : 'var(--pos-ink)'};font-size:12px;font-weight:700;cursor:pointer">% Off</button>
-              <button type="button" data-bill-disc-type="complimentary" class="pos-disc-type-btn${bDiscType === 'complimentary' ? ' active' : ''}"
-                style="flex:1;padding:7px 0;border-radius:10px;border:1.5px solid ${bDiscType === 'complimentary' ? 'var(--pos-red)' : 'var(--pos-border)'};background:${bDiscType === 'complimentary' ? 'var(--pos-red)' : 'transparent'};color:${bDiscType === 'complimentary' ? '#fff' : 'var(--pos-ink)'};font-size:12px;font-weight:700;cursor:pointer">Free</button>
-            </div>
-            ${bDiscType !== 'complimentary' ? `
-            <input id="pos-bill-disc-input" type="number" min="0" max="${bDiscType === 'percent' ? 100 : 99999}" placeholder="0"
-              value="${bDiscVal > 0 ? bDiscVal : ''}"
-              style="width:100%;padding:9px 12px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:15px;background:transparent;color:var(--pos-ink);outline:none;box-sizing:border-box;margin-bottom:6px">
-            ` : ''}
-            ${hasDiscount ? `
-            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;font-weight:700;color:var(--pos-green)">
-              <span>Discount ${bDiscType === 'percent' ? `(${bDiscVal}%)` : bDiscType === 'complimentary' ? '(Free)' : ''}</span>
-              <span>−₹${bDiscRupees}</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:4px 0 2px;font-size:16px;font-weight:800;color:var(--pos-ink)">
-              <span>To collect</span><span style="color:var(--pos-red)">₹${bTotal}</span>
-            </div>` : ''}
-          </div>
-          ` : ''}
 
           ${o.paymentMethod && isOrderPaid(o) ? `
           <div style="text-align:center;font-size:12px;color:var(--pos-muted);padding:6px 0;border-top:1px dashed #d6d3d1;margin-top:4px">
@@ -2215,31 +2172,6 @@
       render();
     };
 
-    // Bill-screen discount type toggle buttons
-    frame.querySelectorAll('[data-bill-disc-type]').forEach(btn => {
-      btn.onclick = () => {
-        ui.billDiscountType = btn.dataset.billDiscType;
-        ui.billDiscount = 0;
-        render();
-        setTimeout(() => frame.querySelector('#pos-bill-disc-input')?.focus(), 50);
-      };
-    });
-    // Bill-screen discount input — live update (debounced to avoid heavy re-renders mid-typing)
-    const billDiscInput = frame.querySelector('#pos-bill-disc-input');
-    if (billDiscInput) {
-      let discDebounce;
-      billDiscInput.oninput = () => {
-        ui.billDiscount = Number(billDiscInput.value) || 0;
-        clearTimeout(discDebounce);
-        discDebounce = setTimeout(() => render(), 400);
-      };
-      billDiscInput.onblur = () => {
-        clearTimeout(discDebounce);
-        ui.billDiscount = Number(billDiscInput.value) || 0;
-        render();
-      };
-    }
-
     // Add charge button (only present for unpaid bills)
     const extraAddBtn = frame.querySelector('#pos-extra-add');
     const extraLabelInput = frame.querySelector('#pos-extra-label');
@@ -2280,9 +2212,8 @@
       frame.querySelector('#pos-bill-pay-now').onclick = () => {
         ui.settlementOrderNo = no;
         ui.settlementMethod = 'Cash';
-        // Pre-populate settlement modal with whatever discount was set on the bill screen
-        ui.settlementDiscount = ui.billDiscountOrderNo === no ? (ui.billDiscount || 0) : 0;
-        ui.settlementDiscountType = ui.billDiscountOrderNo === no ? (ui.billDiscountType || 'amount') : 'amount';
+        ui.settlementDiscount = 0;
+        ui.settlementDiscountType = 'amount';
         render();
       };
     }
@@ -2671,67 +2602,33 @@
       return '';
     }
     const displayOrderNo = orderNoOf(o);
-    const dt = ui.settlementDiscountType || 'amount';
-    const dv = Number(ui.settlementDiscount || 0);
-    const { sub, discRupees, total } = calcSettlementTotals(o);
-    const hasDiscount = discRupees > 0;
-    const discLabel = dt === 'complimentary' ? 'Complimentary'
-      : dt === 'percent' ? `${dv}% off`
-      : discRupees > 0 ? `−${money(discRupees)}`
-      : '';
+    const { sub, total } = calcSettlementTotals(o);
     const btnStyle = (active) =>
       `border:2px solid ${active ? 'var(--pos-red)' : '#d6d3d1'};border-radius:12px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;background:${active ? 'var(--pos-red)' : 'transparent'};color:${active ? '#fff' : 'var(--pos-ink)'};cursor:pointer`;
-    const discTypeBtnStyle = (active) =>
-      `flex:1;padding:7px 4px;border-radius:8px;font-size:13px;font-weight:700;border:2px solid ${active ? 'var(--pos-red)' : '#d6d3d1'};background:${active ? 'var(--pos-red-soft)' : 'transparent'};color:${active ? 'var(--pos-red)' : 'var(--pos-muted)'};cursor:pointer`;
     return `<div class="pos-modal-overlay" id="pos-settlement-overlay" role="dialog" aria-modal="true" aria-labelledby="pos-settlement-title">
       <div class="pos-popcard-wrap">
         <div class="pos-popcard" style="max-width:340px">
           <div style="text-align:center;margin-bottom:16px">
             <h3 id="pos-settlement-title" style="margin:0 0 4px;font-size:18px;font-weight:800">Checkout</h3>
-            <div style="font-size:13px;color:var(--pos-muted)">Order #${displayOrderNo} · ${money(sub)}</div>
+            <div style="font-size:13px;color:var(--pos-muted)">Order #${displayOrderNo}</div>
           </div>
 
-          <!-- Discount section -->
-          <div style="border:1.5px solid var(--pos-border);border-radius:12px;padding:12px 14px;margin-bottom:14px">
-            <div style="font-size:12px;font-weight:700;color:var(--pos-muted);letter-spacing:.06em;margin-bottom:8px">DISCOUNT</div>
-            <div style="display:flex;gap:6px;margin-bottom:10px">
-              <button type="button" data-disc-type="amount" style="${discTypeBtnStyle(dt === 'amount')}">₹ Flat</button>
-              <button type="button" data-disc-type="percent" style="${discTypeBtnStyle(dt === 'percent')}">% Off</button>
-              <button type="button" data-disc-type="complimentary" style="${discTypeBtnStyle(dt === 'complimentary')}">Free</button>
-            </div>
-            ${dt === 'complimentary'
-              ? `<div style="text-align:center;font-size:13px;font-weight:700;color:var(--pos-green);padding:6px 0">Full order is complimentary · ${money(sub)} waived</div>`
-              : `<div style="display:flex;align-items:center;gap:8px">
-                   <span style="font-size:16px;font-weight:800;color:var(--pos-muted)">${dt === 'percent' ? '' : '₹'}</span>
-                   <input id="pos-disc-input" type="number" min="0" ${dt === 'percent' ? 'max="100"' : ''} step="${dt === 'percent' ? '1' : '0.5'}"
-                     value="${dv > 0 ? dv : ''}" placeholder="0"
-                     style="flex:1;border:1.5px solid var(--pos-border);border-radius:8px;padding:9px 12px;font-size:16px;font-weight:700;background:var(--pos-bg);color:var(--pos-ink);outline:none;-moz-appearance:textfield">
-                   ${dt === 'percent' ? '<span style="font-size:16px;font-weight:800;color:var(--pos-muted)">%</span>' : ''}
-                 </div>
-                 ${hasDiscount ? `<div style="font-size:12px;color:var(--pos-green);font-weight:600;margin-top:6px">Saving ${money(discRupees)}</div>` : ''}`
-            }
-          </div>
-
-          <!-- Total preview -->
+          <!-- Total -->
           <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--pos-bg);border-radius:10px;margin-bottom:14px">
             <span style="font-size:14px;font-weight:700;color:var(--pos-muted)">Total to collect</span>
-            <span style="font-size:22px;font-weight:900;color:${dt === 'complimentary' ? 'var(--pos-green)' : 'var(--pos-ink)'}">
-              ${dt === 'complimentary' ? '₹0' : money(total)}
-              ${hasDiscount && dt !== 'complimentary' ? `<span style="font-size:12px;font-weight:600;color:var(--pos-muted);margin-left:4px;text-decoration:line-through">${money(sub)}</span>` : ''}
-            </span>
+            <span style="font-size:22px;font-weight:900;color:var(--pos-ink)">${money(total)}</span>
           </div>
 
-          <!-- Payment method (hidden for complimentary) -->
-          ${dt !== 'complimentary' ? `
+          <!-- Payment method -->
           <div style="font-size:12px;font-weight:700;color:var(--pos-muted);letter-spacing:.06em;margin-bottom:8px">PAYMENT METHOD</div>
           <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
             <button type="button" class="pos-settlement-btn" data-settle-method="Cash" aria-pressed="${ui.settlementMethod === 'Cash'}" style="${btnStyle(ui.settlementMethod === 'Cash')}">💵 Cash</button>
             <button type="button" class="pos-settlement-btn" data-settle-method="UPI"  aria-pressed="${ui.settlementMethod === 'UPI'}"  style="${btnStyle(ui.settlementMethod === 'UPI')}">📱 UPI</button>
             <button type="button" class="pos-settlement-btn" data-settle-method="Card" aria-pressed="${ui.settlementMethod === 'Card'}" style="${btnStyle(ui.settlementMethod === 'Card')}">💳 Card${ui.settlementMethod === 'Card' ? ' <span style="font-size:12px">✓ Swiped</span>' : ''}</button>
-          </div>` : ''}
+          </div>
 
           <button type="button" class="pos-primary-btn" id="pos-settlement-confirm" style="width:100%;margin-bottom:8px">
-            ${dt === 'complimentary' ? 'Mark as Complimentary' : `Confirm · ${money(total)}`}
+            Confirm · ${money(total)}
           </button>
           <button type="button" class="pos-secondary-btn" id="pos-settlement-cancel" style="width:100%">Cancel</button>
         </div>
@@ -2788,27 +2685,6 @@
     const settlementOverlay = app.querySelector('#pos-settlement-overlay');
     if (!settlementOverlay) return;
 
-    // Discount type toggle
-    settlementOverlay.querySelectorAll('[data-disc-type]').forEach((btn) => {
-      btn.onclick = () => {
-        ui.settlementDiscountType = btn.dataset.discType;
-        ui.settlementDiscount = 0;
-        refreshOverlays();
-        setTimeout(() => settlementOverlay.querySelector('#pos-disc-input')?.focus(), 50);
-      };
-    });
-
-    // Discount value input — live-update total preview
-    const discInput = settlementOverlay.querySelector('#pos-disc-input');
-    if (discInput) {
-      discInput.oninput = () => {
-        const raw = parseFloat(discInput.value);
-        ui.settlementDiscount = Number.isFinite(raw) && raw >= 0 ? raw : 0;
-        refreshOverlays();
-      };
-      discInput.onkeydown = (e) => { if (e.key === 'Enter') settlementOverlay.querySelector('#pos-settlement-confirm')?.click(); };
-    }
-
     // Payment method buttons
     settlementOverlay.querySelectorAll('[data-settle-method]').forEach((btn) => {
       btn.onclick = () => {
@@ -2821,17 +2697,15 @@
     settlementOverlay.querySelector('#pos-settlement-confirm').onclick = () => {
       const o = findOrderByNo(ui.settlementOrderNo);
       if (!o) return;
-      const { discRupees, discVal, discType, tax, total } = calcSettlementTotals(o);
-      const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
-      // Apply discount fields
-      o.discount = discType === 'percent' ? discVal : round2(discRupees);
-      o.discountType = discType;
-      o.taxAmount = tax;
+      const { total } = calcSettlementTotals(o);
+      o.discount = 0;
+      o.discountType = 'amount';
+      o.taxAmount = 0;
       o.total = total;
       o.paid = true;
       o.payment = 'Paid';
-      o.paymentMethod = discType === 'complimentary' ? 'Cash' : ui.settlementMethod;
-      o.amountPaid = discType === 'complimentary' ? 0 : total;
+      o.paymentMethod = ui.settlementMethod;
+      o.amountPaid = total;
       o.posStatus = 'closed';
       o.status = orderTypeKey(o) === 'delivery' ? 'Delivered' : 'Served';
       o.closedAt = new Date().toISOString();
@@ -2840,19 +2714,13 @@
       ui.settlementMethod = 'Cash';
       ui.settlementDiscount = 0;
       ui.settlementDiscountType = 'amount';
-      ui.billDiscountOrderNo = null;
-      ui.billDiscount = 0;
-      ui.billDiscountType = 'amount';
       navigate('bill', { orderNo: paidNo, billFresh: false }, false);
       saveState();
     };
 
-    // Cancel
     settlementOverlay.querySelector('#pos-settlement-cancel').onclick = () => {
       ui.settlementOrderNo = null;
       ui.settlementMethod = 'Cash';
-      ui.settlementDiscount = 0;
-      ui.settlementDiscountType = 'amount';
       render();
     };
   }

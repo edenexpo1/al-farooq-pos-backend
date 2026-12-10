@@ -1380,6 +1380,7 @@ body.pos-active textarea {
   gap: 6px;
   padding: 6px 10px;
   cursor: pointer;
+  transition: background-color 60ms ease, border-color 60ms ease, color 60ms ease;
 }
 
 .pos-choice-pill.active {

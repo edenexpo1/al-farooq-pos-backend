@@ -2321,19 +2321,19 @@
       dishOverlay.querySelectorAll('[data-pick-var]').forEach((b) => {
         b.onclick = () => {
           ui.dishModal.variantKey = b.dataset.pickVar;
-          refreshOverlays();
+          updateDishModalContent();
         };
       });
       dishOverlay.querySelectorAll('[data-pick-style]').forEach((b) => {
         b.onclick = () => {
           ui.dishModal.style = b.dataset.pickStyle;
-          refreshOverlays();
+          updateDishModalContent();
         };
       });
       dishOverlay.querySelectorAll('[data-pick-size]').forEach((b) => {
         b.onclick = () => {
           ui.dishModal.size = b.dataset.pickSize;
-          refreshOverlays();
+          updateDishModalContent();
         };
       });
       dishOverlay.querySelector('#pos-dish-minus').onclick = () => {
@@ -2519,6 +2519,35 @@
 
   // Re-render only the overlay elements (dish modal, chooser, settlement, order popup)
   // without touching the main frame — prevents flicker on modal-internal interactions.
+  function updateDishModalContent() {
+    if (!ui.dishModal) return;
+    const overlay = document.querySelector('#pos-dish-overlay');
+    if (!overlay) return refreshOverlays();
+    const card = overlay.querySelector('.pos-sheet-card');
+    if (!card) return refreshOverlays();
+    const { item, variantKey, size, style, qty } = ui.dishModal;
+    const variants = Array.isArray(item.variants) && item.variants.length ? item.variants : [{ key: 'regular', label: '', diet: item.diet || 'Veg', price: item.price }];
+    const variant = variants.find((v) => v.key === variantKey) || variants[0];
+    const area = targetArea();
+    const vp = variantPrices(variant, area);
+    const hasHalf = vp.half != null;
+    const hasFull = vp.full != null;
+    const showSizes = hasHalf || hasFull;
+    const activeSize = showSizes ? (size === 'half' && hasHalf ? 'half' : hasFull ? 'full' : 'half') : 'regular';
+    const unitPrice = activeSize === 'half' ? Number(vp.half) : activeSize === 'full' ? Number(vp.full) : Number(vp.price ?? item.price ?? 0);
+    overlay.querySelectorAll('[data-pick-var]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.pickVar === variantKey);
+    });
+    overlay.querySelectorAll('[data-pick-style]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.pickStyle === (style || 'dry'));
+    });
+    overlay.querySelectorAll('[data-pick-size]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.pickSize === activeSize);
+    });
+    const commitBtn = overlay.querySelector('#pos-dish-commit');
+    if (commitBtn) commitBtn.textContent = (ui.menuTarget.kind === 'cart' ? 'Add to order' : 'Add to table') + ' · ' + money(unitPrice * qty);
+  }
+
   function refreshOverlays() {
     if (!ctx) return;
     const app = ctx.app;

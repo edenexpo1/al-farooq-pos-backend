@@ -2115,14 +2115,14 @@
           </div>
 
           ${!isOrderPaid(o) ? `
-          <div style="border-top:1px dashed #d6d3d1;padding:8px 0 4px;margin-top:8px">
-            <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+          <div style="border-top:1px dashed #d6d3d1;padding:10px 0 4px;margin-top:8px">
+            <div style="display:grid;grid-template-columns:1fr 72px 48px;gap:6px;align-items:center;margin-bottom:8px">
               <input id="pos-extra-label" type="text" placeholder="Label" maxlength="40"
-                style="flex:1;padding:6px 8px;border:1px solid var(--pos-border);border-radius:6px;font-size:12px;background:transparent;color:var(--pos-ink)">
+                style="min-width:0;padding:8px 10px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:13px;background:transparent;color:var(--pos-ink);outline:none">
               <input id="pos-extra-amount" type="number" placeholder="₹" min="1" max="9999"
-                style="width:60px;padding:6px 6px;border:1px solid var(--pos-border);border-radius:6px;font-size:12px;background:transparent;color:var(--pos-ink);text-align:center">
+                style="min-width:0;padding:8px 6px;border:1.5px solid var(--pos-border);border-radius:10px;font-size:13px;background:transparent;color:var(--pos-ink);text-align:center;outline:none">
               <button type="button" id="pos-extra-add"
-                style="padding:6px 10px;background:var(--pos-red);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">+ Add</button>
+                style="width:48px;height:40px;background:var(--pos-red);color:#fff;border:none;border-radius:10px;font-size:22px;font-weight:700;cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 8px rgba(217,46,46,0.3);flex-shrink:0">+</button>
             </div>
           </div>
           ` : ''}

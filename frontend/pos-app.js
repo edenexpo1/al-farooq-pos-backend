@@ -444,10 +444,17 @@
       window.BillSettings.closePanel();
     }
 
-    const w = window.open('', '_blank', 'width=420,height=680');
+    const w = window.open('', '_blank', 'width=600,height=800');
     if (!w) {
       ctx.toast('Allow pop-ups to print this bill.');
       return;
+    }
+
+    // Ensure window is focused for print dialog
+    try {
+      w.focus();
+    } catch (e) {
+      // Ignore focus errors
     }
     const no = orderNoOf(o);
     const typeKey = orderTypeKey(o);
@@ -500,11 +507,12 @@
     const savedSettings = window.BillSettings?.getSettings?.() || {};
     const billTitle = savedSettings.billTitle || DATA.RESTAURANT.billTitle || 'RECEIPT';
     const billSubtitle = savedSettings.billSubtitle || DATA.RESTAURANT.billSubtitle || '';
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Bill #${no}</title><style>
-      *{box-sizing:border-box}
-      body{font:12px/1.45 'Poppins',Arial,sans-serif;color:#111;width:72mm;margin:10px auto;padding:0 2mm}
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Bill #${no}</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+      *{box-sizing:border-box;margin:0;padding:0}
+      html,body{background:#fff;color:#111}
+      body{font:12px/1.45 'Poppins',Arial,sans-serif;width:72mm;margin:10px auto;padding:0 2mm}
       .head{text-align:center;padding-bottom:8px;border-bottom:1px dashed #999}
-      .head h1{margin:0;font-size:18px;letter-spacing:.05em}
+      .head h1{margin:0;font-size:18px;letter-spacing:.05em;font-weight:700}
       .head p{margin:2px 0 0;font-size:10px;letter-spacing:.08em;color:#555}
       .bill-type{text-align:center;font-size:10px;font-weight:700;letter-spacing:.08em;color:#d92e2e;padding:4px 0;margin-bottom:4px}
       .bill-subtype{text-align:center;font-size:9px;color:#666;letter-spacing:.05em;padding:2px 0 4px}
@@ -513,12 +521,12 @@
       .cust{padding:8px 0;border-bottom:1px dashed #999;font-size:11px}
       .cust .k{font-size:9px;color:#666;letter-spacing:.06em}
       table{width:100%;border-collapse:collapse;margin:8px 0}
-      th{font-size:9px;color:#666;text-align:left;padding-bottom:4px}
+      th{font-size:9px;color:#666;text-align:left;padding-bottom:4px;font-weight:700}
       th:last-child,td:last-child{text-align:right}
-      td{padding:4px 0;vertical-align:top}
+      td{padding:4px 0;vertical-align:top;border-bottom:1px solid #f5f5f5}
       .tot{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px dashed #999;border-bottom:1px dashed #999;font-weight:800;font-size:16px}
       .thanks{text-align:center;color:#555;font-size:11px;margin-top:10px}
-      @media print{@page{size:72mm auto;margin:2mm}}
+      @media print{body{margin:0;padding:0;width:72mm}@page{size:72mm auto;margin:2mm 0}}
     </style></head><body>
       <div class="head"><h1>${esc(DATA.RESTAURANT.name)}</h1><p>${esc(DATA.RESTAURANT.sub)}</p></div>
       <div class="bill-type">${esc(billTitle)}</div>
@@ -529,7 +537,16 @@
       ${extrasBlock}
       <div class="tot"><span>TOTAL</span><span>${money(o.total)}</span></div>
       <p class="thanks">${esc(DATA.RESTAURANT.footer)}</p>
-      <script>window.onload=()=>window.print()</script>
+      <script>
+        window.onload = function() {
+          setTimeout(function() {
+            window.print();
+          }, 500);
+        };
+        window.onafterprint = function() {
+          window.close();
+        };
+      </script>
     </body></html>`;
     const blob = new Blob([html], { type: 'text/html' });
     const url = URL.createObjectURL(blob);

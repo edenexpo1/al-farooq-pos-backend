@@ -438,119 +438,180 @@
     };
   }
 
+  function showPrinterDialog(callback) {
+    const overlay = document.createElement('div');
+    overlay.className = 'pos-modal-overlay';
+    overlay.style.zIndex = '100';
+
+    const card = document.createElement('div');
+    card.className = 'pos-popcard-wrap';
+
+    const printerOptions = [
+      { name: 'Default Printer', id: 'default' },
+      { name: 'Thermal Printer (80mm)', id: 'thermal-80' },
+      { name: 'Thermal Printer (58mm)', id: 'thermal-58' },
+      { name: 'POS Printer 1', id: 'pos-1' },
+      { name: 'POS Printer 2', id: 'pos-2' },
+    ];
+
+    const savedPrinter = localStorage.getItem('pos_selected_printer') || 'default';
+
+    card.innerHTML = `
+      <div class="pos-popcard">
+        <div style="margin-bottom: 16px;">
+          <h3 style="margin: 0 0 4px; font-size: 16px; font-weight: 700;">Select Printer</h3>
+          <p style="margin: 0; font-size: 12px; color: var(--pos-muted);">Choose which printer to use for this bill</p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+          ${printerOptions.map(p => `
+            <label style="display: flex; align-items: center; padding: 10px 12px; border: 1.5px solid ${p.id === savedPrinter ? 'var(--pos-red)' : 'var(--pos-border)'}; border-radius: 12px; cursor: pointer; background: ${p.id === savedPrinter ? 'var(--pos-red-soft)' : 'transparent'}; transition: all 120ms ease;">
+              <input type="radio" name="printer" value="${p.id}" ${p.id === savedPrinter ? 'checked' : ''} style="margin-right: 10px; cursor: pointer;">
+              <span style="font-size: 13px; font-weight: 600; color: var(--pos-ink);">${p.name}</span>
+            </label>
+          `).join('')}
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <button class="pos-secondary-btn" id="printer-cancel" style="margin: 0;">Cancel</button>
+          <button class="pos-primary-btn" id="printer-confirm" style="margin: 0;">Print</button>
+        </div>
+      </div>
+    `;
+
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('#printer-cancel').onclick = () => {
+      overlay.remove();
+      callback(null);
+    };
+
+    overlay.querySelector('#printer-confirm').onclick = () => {
+      const selectedPrinter = overlay.querySelector('input[name="printer"]:checked').value;
+      localStorage.setItem('pos_selected_printer', selectedPrinter);
+      overlay.remove();
+      callback(selectedPrinter);
+    };
+  }
+
   function printThermalBill(o) {
     // Close Bill Settings panel if open
     if (window.BillSettings?.closePanel) {
       window.BillSettings.closePanel();
     }
 
-    const w = window.open('', '_blank', 'width=600,height=800');
-    if (!w) {
-      ctx.toast('Allow pop-ups to print this bill.');
-      return;
-    }
+    showPrinterDialog((selectedPrinter) => {
+      if (!selectedPrinter) return;
 
-    // Ensure window is focused for print dialog
-    try {
-      w.focus();
-    } catch (e) {
-      // Ignore focus errors
-    }
-    const no = orderNoOf(o);
-    const typeKey = orderTypeKey(o);
-    const typeBadge =
-      typeKey === 'dinein'
-        ? `DINE IN · TABLE ${orderTableNo(o)}`
-        : typeKey === 'delivery'
-        ? 'DELIVERY'
-        : 'TAKEAWAY';
-    const dt = new Date(o.createdAt || Date.now()).toLocaleString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-    const rows = (o.items || [])
-      .map(
-        (l) => `<tr>
-          <td>${lineQty(l)}</td>
-          <td>${esc(lineDisplayName(l))}${l.sizeLabel ? ` (${esc(l.sizeLabel)})` : ''}</td>
-          <td>${Number(lineTotal(l))}</td>
-        </tr>`
-      )
-      .join('');
-    const extraCharges = Array.isArray(o.extraCharges) && o.extraCharges.length
-      ? o.extraCharges
-      : [];
-    const extrasTotal = extraCharges.reduce((s, c) => s + Number(c.amount || 0), 0);
-    const subtotal = orderSubtotal(o.items);
-    const extrasBlock = extraCharges.length
-      ? `<div style="border-top:1px dashed #999;padding:6px 0 2px">
-          <div style="font-size:9px;color:#666;letter-spacing:.06em;margin-bottom:4px">EXTRAS</div>
-          ${extraCharges.map(c => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0"><span>${esc(c.label)}</span><span>₹${Number(c.amount)}</span></div>`).join('')}
-        </div>
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:#666;padding:2px 0 6px;border-bottom:1px dashed #999">
-          <span>Subtotal</span><span>₹${subtotal}</span>
-        </div>`
-      : '';
-    const custBlock =
-      typeKey === 'delivery' && (o.customer || o.customerPhone || o.address)
-        ? `<div class="cust">
-            <div class="k">DELIVER TO</div>
-            ${o.customer ? `<div><b>${esc(o.customer)}</b></div>` : ''}
-            ${o.customerPhone ? `<div>Ph: ${esc(DATA.formatPhone(o.customerPhone))}</div>` : ''}
-            ${o.address ? `<div>${esc(o.address)}</div>` : ''}
+      const w = window.open('', '_blank', 'width=600,height=800');
+      if (!w) {
+        ctx.toast('Allow pop-ups to print this bill.');
+        return;
+      }
+
+      // Ensure window is focused for print dialog
+      try {
+        w.focus();
+      } catch (e) {
+        // Ignore focus errors
+      }
+      const no = orderNoOf(o);
+      const typeKey = orderTypeKey(o);
+      const typeBadge =
+        typeKey === 'dinein'
+          ? `DINE IN · TABLE ${orderTableNo(o)}`
+          : typeKey === 'delivery'
+          ? 'DELIVERY'
+          : 'TAKEAWAY';
+      const dt = new Date(o.createdAt || Date.now()).toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      });
+      const rows = (o.items || [])
+        .map(
+          (l) => `<tr>
+            <td>${lineQty(l)}</td>
+            <td>${esc(lineDisplayName(l))}${l.sizeLabel ? ` (${esc(l.sizeLabel)})` : ''}</td>
+            <td>${Number(lineTotal(l))}</td>
+          </tr>`
+        )
+        .join('');
+      const extraCharges = Array.isArray(o.extraCharges) && o.extraCharges.length
+        ? o.extraCharges
+        : [];
+      const extrasTotal = extraCharges.reduce((s, c) => s + Number(c.amount || 0), 0);
+      const subtotal = orderSubtotal(o.items);
+      const extrasBlock = extraCharges.length
+        ? `<div style="border-top:1px dashed #999;padding:6px 0 2px">
+            <div style="font-size:9px;color:#666;letter-spacing:.06em;margin-bottom:4px">EXTRAS</div>
+            ${extraCharges.map(c => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0"><span>${esc(c.label)}</span><span>₹${Number(c.amount)}</span></div>`).join('')}
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#666;padding:2px 0 6px;border-bottom:1px dashed #999">
+            <span>Subtotal</span><span>₹${subtotal}</span>
           </div>`
         : '';
+      const custBlock =
+        typeKey === 'delivery' && (o.customer || o.customerPhone || o.address)
+          ? `<div class="cust">
+              <div class="k">DELIVER TO</div>
+              ${o.customer ? `<div><b>${esc(o.customer)}</b></div>` : ''}
+              ${o.customerPhone ? `<div>Ph: ${esc(DATA.formatPhone(o.customerPhone))}</div>` : ''}
+              ${o.address ? `<div>${esc(o.address)}</div>` : ''}
+            </div>`
+          : '';
 
-    const savedSettings = window.BillSettings?.getSettings?.() || {};
-    const billTitle = savedSettings.billTitle || DATA.RESTAURANT.billTitle || 'RECEIPT';
-    const billSubtitle = savedSettings.billSubtitle || DATA.RESTAURANT.billSubtitle || '';
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Bill #${no}</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>
-      *{box-sizing:border-box;margin:0;padding:0}
-      html,body{background:#fff;color:#111}
-      body{font:12px/1.45 'Poppins',Arial,sans-serif;width:72mm;margin:10px auto;padding:0 2mm}
-      .head{text-align:center;padding-bottom:8px;border-bottom:1px dashed #999}
-      .head h1{margin:0;font-size:18px;letter-spacing:.05em;font-weight:700}
-      .head p{margin:2px 0 0;font-size:10px;letter-spacing:.08em;color:#555}
-      .bill-type{text-align:center;font-size:10px;font-weight:700;letter-spacing:.08em;color:#d92e2e;padding:4px 0;margin-bottom:4px}
-      .bill-subtype{text-align:center;font-size:9px;color:#666;letter-spacing:.05em;padding:2px 0 4px}
-      .meta{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #999}
-      .badge{font-size:9px;font-weight:700;padding:2px 6px;border:1px solid #d92e2e;color:#d92e2e;border-radius:4px}
-      .cust{padding:8px 0;border-bottom:1px dashed #999;font-size:11px}
-      .cust .k{font-size:9px;color:#666;letter-spacing:.06em}
-      table{width:100%;border-collapse:collapse;margin:8px 0}
-      th{font-size:9px;color:#666;text-align:left;padding-bottom:4px;font-weight:700}
-      th:last-child,td:last-child{text-align:right}
-      td{padding:4px 0;vertical-align:top;border-bottom:1px solid #f5f5f5}
-      .tot{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px dashed #999;border-bottom:1px dashed #999;font-weight:800;font-size:16px}
-      .thanks{text-align:center;color:#555;font-size:11px;margin-top:10px}
-      @media print{body{margin:0;padding:0;width:72mm}@page{size:72mm auto;margin:2mm 0}}
-    </style></head><body>
-      <div class="head"><h1>${esc(DATA.RESTAURANT.name)}</h1><p>${esc(DATA.RESTAURANT.sub)}</p></div>
-      <div class="bill-type">${esc(billTitle)}</div>
-      ${billSubtitle ? `<div class="bill-subtype">${esc(billSubtitle)}</div>` : ''}
-      <div class="meta"><div><b>Order #${no}</b><div style="font-size:10px;color:#666">${esc(dt)}</div></div><span class="badge">${esc(typeBadge)}</span></div>
-      ${custBlock}
-      <table><thead><tr><th>QTY</th><th>ITEM</th><th>AMT</th></tr></thead><tbody>${rows}</tbody></table>
-      ${extrasBlock}
-      <div class="tot"><span>TOTAL</span><span>${money(o.total)}</span></div>
-      <p class="thanks">${esc(DATA.RESTAURANT.footer)}</p>
-      <script>
-        window.onload = function() {
-          setTimeout(function() {
-            window.print();
-          }, 500);
-        };
-        window.onafterprint = function() {
-          window.close();
-        };
-      </script>
-    </body></html>`;
-    const blob = new Blob([html], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    w.location.href = url;
+      const savedSettings = window.BillSettings?.getSettings?.() || {};
+      const billTitle = savedSettings.billTitle || DATA.RESTAURANT.billTitle || 'RECEIPT';
+      const billSubtitle = savedSettings.billSubtitle || DATA.RESTAURANT.billSubtitle || '';
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>Bill #${no}</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        html,body{background:#fff;color:#111}
+        body{font:12px/1.45 'Poppins',Arial,sans-serif;width:72mm;margin:10px auto;padding:0 2mm}
+        .head{text-align:center;padding-bottom:8px;border-bottom:1px dashed #999}
+        .head h1{margin:0;font-size:18px;letter-spacing:.05em;font-weight:700}
+        .head p{margin:2px 0 0;font-size:10px;letter-spacing:.08em;color:#555}
+        .bill-type{text-align:center;font-size:10px;font-weight:700;letter-spacing:.08em;color:#d92e2e;padding:4px 0;margin-bottom:4px}
+        .bill-subtype{text-align:center;font-size:9px;color:#666;letter-spacing:.05em;padding:2px 0 4px}
+        .meta{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #999}
+        .badge{font-size:9px;font-weight:700;padding:2px 6px;border:1px solid #d92e2e;color:#d92e2e;border-radius:4px}
+        .cust{padding:8px 0;border-bottom:1px dashed #999;font-size:11px}
+        .cust .k{font-size:9px;color:#666;letter-spacing:.06em}
+        table{width:100%;border-collapse:collapse;margin:8px 0}
+        th{font-size:9px;color:#666;text-align:left;padding-bottom:4px;font-weight:700}
+        th:last-child,td:last-child{text-align:right}
+        td{padding:4px 0;vertical-align:top;border-bottom:1px solid #f5f5f5}
+        .tot{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px dashed #999;border-bottom:1px dashed #999;font-weight:800;font-size:16px}
+        .thanks{text-align:center;color:#555;font-size:11px;margin-top:10px}
+        @media print{body{margin:0;padding:0;width:72mm}@page{size:72mm auto;margin:2mm 0}}
+      </style></head><body>
+        <div class="head"><h1>${esc(DATA.RESTAURANT.name)}</h1><p>${esc(DATA.RESTAURANT.sub)}</p></div>
+        <div class="bill-type">${esc(billTitle)}</div>
+        ${billSubtitle ? `<div class="bill-subtype">${esc(billSubtitle)}</div>` : ''}
+        <div class="meta"><div><b>Order #${no}</b><div style="font-size:10px;color:#666">${esc(dt)}</div></div><span class="badge">${esc(typeBadge)}</span></div>
+        ${custBlock}
+        <table><thead><tr><th>QTY</th><th>ITEM</th><th>AMT</th></tr></thead><tbody>${rows}</tbody></table>
+        ${extrasBlock}
+        <div class="tot"><span>TOTAL</span><span>${money(o.total)}</span></div>
+        <p class="thanks">${esc(DATA.RESTAURANT.footer)}</p>
+        <script>
+          window.onload = function() {
+            setTimeout(function() {
+              window.print();
+            }, 500);
+          };
+          window.onafterprint = function() {
+            window.close();
+          };
+        </script>
+      </body></html>`;
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      w.location.href = url;
+    });
   }
 
   function renderSwipeHandle(id, label, full = false) {
@@ -1633,12 +1694,12 @@
 
     return `<div class="pos-modal-overlay sheet" id="pos-dish-overlay" role="dialog" aria-modal="true" aria-label="Add item">
       <div class="pos-sheet-card">
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 0 12px 0;border-bottom:1px solid var(--pos-border)">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0 12px 0;border-bottom:1px solid var(--pos-border)">
           <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
             ${item.priceTitle ? '' : DATA.foodMarkSvg(variant.diet || 'Veg')}
             <h3 style="margin:0;font-size:18px;font-weight:700;overflow-wrap:break-word">${esc(displayTitle)}</h3>
           </div>
-          <button type="button" class="pos-dish-close" id="pos-dish-close" aria-label="Close" style="flex-shrink:0;border:0;background:0;font-size:28px;cursor:pointer;color:#666;line-height:1;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;opacity:0.8;transition:opacity 0.2s" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">✕</button>
+          <button type="button" class="pos-dish-close" id="pos-dish-close" aria-label="Close" style="flex-shrink:0;margin-left:12px;border:1px solid #ddd;background:#f5f5f5;font-size:24px;cursor:pointer;color:#333;line-height:1;padding:0;width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all 0.2s" onmouseover="this.style.background='#eee';this.style.borderColor='#999'" onmouseout="this.style.background='#f5f5f5';this.style.borderColor='#ddd'">✕</button>
         </div>
         ${
           showTypes

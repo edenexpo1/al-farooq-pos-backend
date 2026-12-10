@@ -47,16 +47,22 @@ async function shell(){if(posMode&&window.AlFarooqPOS){window.AlFarooqPOS.mount(
   }
   c.innerHTML = pageHead('Sales reports', `Showing orders, paid sales, expenses, and profit from ${reportFrom} through ${reportTo}.`) +
     `<form class="panel report-range-form" id="report-range-form">
-      <label class="field">From<input id="report-from" type="date" value="${reportFrom}" required></label>
-      <label class="field">To<input id="report-to" type="date" value="${reportTo}" required></label>
-      <button class="btn soft" type="submit">Update report</button>
-      <button class="btn primary" type="button" id="export-report">Export to Excel</button>
+      <div class="report-filter-row">
+        <div class="report-filter-dates">
+          <label class="field">From<input id="report-from" type="date" value="${reportFrom}" required></label>
+          <label class="field">To<input id="report-to" type="date" value="${reportTo}" required></label>
+        </div>
+        <div class="report-filter-actions">
+          <button class="btn soft" type="submit">Update report</button>
+          <button class="btn primary" type="button" id="export-report">Export to Excel</button>
+        </div>
+      </div>
       <div class="error report-range-error" id="report-range-error" role="alert"></div>
     </form>
     <div class="metrics">
       ${met('Orders', active.length)}${met('Paid bills', paid.length)}${met('Paid sales', money(paidSales))}
       ${met('Payments received', money(received))}${met('Outstanding', money(due))}
-      ${met(`Estimated profit · ${reportFrom} to ${reportTo}`, estimatedProfit === null ? 'Set recipes' : money(estimatedProfit))}
+      ${met(`Estimated profit · ${reportFrom} to ${reportTo}`, estimatedProfit === null ? `<small style="color: var(--muted); font-weight: normal">Configure recipe costs in <a href="javascript:void(0)" class="link-button" onclick="ctx.navigate('menu')">Menu →</a></small>` : money(estimatedProfit))}
     </div>
     <div class="grid">
       <article class="panel"><div class="panel-head"><div><h2>Bestselling items</h2><p>Quantities in the selected date range</p></div></div>

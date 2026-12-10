@@ -1616,12 +1616,12 @@
 
     return `<div class="pos-modal-overlay sheet" id="pos-dish-overlay" role="dialog" aria-modal="true" aria-label="Add item">
       <div class="pos-sheet-card">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0 12px 0;border-bottom:1px solid var(--pos-border)">
-          <div style="display:flex;align-items:center;gap:8px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 0 12px 0;border-bottom:1px solid var(--pos-border)">
+          <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
             ${item.priceTitle ? '' : DATA.foodMarkSvg(variant.diet || 'Veg')}
-            <h3 style="margin:0;font-size:18px;font-weight:700">${esc(displayTitle)}</h3>
+            <h3 style="margin:0;font-size:18px;font-weight:700;overflow-wrap:break-word">${esc(displayTitle)}</h3>
           </div>
-          <button type="button" class="pos-dish-close" id="pos-dish-close" aria-label="Close" style="border:0;background:0;font-size:24px;cursor:pointer;color:var(--pos-muted)">✕</button>
+          <button type="button" class="pos-dish-close" id="pos-dish-close" aria-label="Close" style="flex-shrink:0;border:0;background:0;font-size:28px;cursor:pointer;color:var(--pos-muted);line-height:1;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center">✕</button>
         </div>
         ${
           showTypes

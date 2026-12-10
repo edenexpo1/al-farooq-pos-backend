@@ -478,22 +478,21 @@ describe('validStaffOrder — discount types', () => {
     expect(validStaffOrder(o, MENU)).toBe(true);
   });
 
-  test('percent discount type — server treats order.discount as the percent value, not the rupee amount', () => {
-    // BUG NOTE: for discountType='percent', the formula computes
-    //   discount = subtotal * order.discount / 100
-    // but then checks near(order.discount, discount), i.e. near(percent, rupee_amount).
-    // These can only match when subtotal ≈ 100.  For any other subtotal the
-    // validation always returns false for non-zero percent discounts.
-    // Workaround used in production: convert percent to rupee amount client-side
-    // and submit discountType='amount' instead.
-    const o = makeOrder({ discount: 9, discountType: 'percent', taxAmount: 4.05, total: 85.05, amountPaid: 85.05 });
-    expect(validStaffOrder(o, MENU)).toBe(false); // server limitation documented
+  test('percent discount passes — order.discount stores the percent (e.g. 10 for 10%)', () => {
+    // subtotal=90, discount=10 (%), discountRupees=9, taxable=81, tax=4.05, total=85.05
+    const o = makeOrder({ discount: 10, discountType: 'percent', taxAmount: 4.05, total: 85.05, amountPaid: 85.05 });
+    expect(validStaffOrder(o, MENU)).toBe(true);
   });
 
-  test('percent discount workaround: pre-compute rupee amount and use amount type', () => {
-    // 10% of 90 = 9 → submit as discountType='amount', discount=9
-    const o = makeOrder({ discount: 9, discountType: 'amount', taxAmount: 4.05, total: 85.05, amountPaid: 85.05 });
-    expect(validStaffOrder(o, MENU)).toBe(true);
+  test('percent discount > 100 is rejected', () => {
+    const o = makeOrder({ discount: 110, discountType: 'percent', taxAmount: 0, total: 0, amountPaid: 0, payment: 'Paid' });
+    expect(validStaffOrder(o, MENU)).toBe(false);
+  });
+
+  test('percent discount — wrong taxAmount for the given percent fails', () => {
+    // 10% of 90 → discountRupees=9 → tax should be 4.05, not 7
+    const o = makeOrder({ discount: 10, discountType: 'percent', taxAmount: 7, total: 88.05, amountPaid: 88.05 });
+    expect(validStaffOrder(o, MENU)).toBe(false);
   });
 
   test('complimentary discount (zero total) passes with Paid status', () => {

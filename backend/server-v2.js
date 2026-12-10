@@ -146,10 +146,12 @@ function validStaffOrder(order,menu,inventory=[]){
   }
   if(!near(order.subtotal,round2(subtotal)))return false;
   const rate=Number(order.taxRate),value=Number(order.discount),type=String(order.discountType||'');
-  if(!Number.isFinite(rate)||rate<0||rate>100||!Number.isFinite(value)||value<0||!['amount','percent','bogo','complimentary'].includes(type))return false;
+  if(!Number.isFinite(rate)||rate<0||rate>100||!Number.isFinite(value)||value<0||(type==='percent'&&value>100)||!['amount','percent','bogo','complimentary'].includes(type))return false;
   const discount=type==='bogo'?Math.min(subtotal,order.items.reduce((sum,x)=>sum+Math.floor(Number(x.quantity)/2)*Number(x.price),0)):type==='complimentary'?subtotal:Math.min(subtotal,type==='percent'?subtotal*Math.min(value,100)/100:value);
   const tax=round2(Math.max(0,taxable-(subtotal?discount*taxable/subtotal:0))*rate/100),total=round2(subtotal-discount+tax),paid=Number(order.amountPaid);
-  if(!near(order.discount,round2(discount))||!near(order.taxAmount,tax)||!near(order.total,total)||typeof order.amountPaid!=='number'||!Number.isFinite(paid)||paid<0||paid>total+0.01||!near(order.costOfGoods,round2(expectedCost))||Boolean(order.recipeCostComplete)!==recipeCostComplete)return false;
+  /* For 'percent' type order.discount is the percentage (not rupee amount); skip the rupee near() check — correctness is proven by taxAmount and total below */
+  const discountFieldOk=type==='percent'||near(order.discount,round2(discount));
+  if(!discountFieldOk||!near(order.taxAmount,tax)||!near(order.total,total)||typeof order.amountPaid!=='number'||!Number.isFinite(paid)||paid<0||paid>total+0.01||!near(order.costOfGoods,round2(expectedCost))||Boolean(order.recipeCostComplete)!==recipeCostComplete)return false;
   const paymentParts=Array.isArray(order.paymentParts)?order.paymentParts:[],partMethods=['Cash','UPI','Due','Other','Card','Bank transfer','Part'];
   if(paymentParts.length>10||paymentParts.some(x=>!x||!Number.isFinite(Number(x.amount))||Number(x.amount)<=0||!partMethods.includes(x.method))||(paymentParts.length&&!near(paymentParts.reduce((n,x)=>n+Number(x.amount),0),paid))||(paid>0&&paid<total&&!paymentParts.length))return false;
   const payment=total<=0||paid>=total?'Paid':paid>0?'Partial':'Pending';

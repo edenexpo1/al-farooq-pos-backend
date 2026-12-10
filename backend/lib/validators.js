@@ -115,6 +115,7 @@ function validStaffOrder(order, menu, inventory = []) {
   if (
     !Number.isFinite(rate) || rate < 0 || rate > 100 ||
     !Number.isFinite(value) || value < 0 ||
+    (type === 'percent' && value > 100) ||
     !['amount', 'percent', 'bogo', 'complimentary'].includes(type)
   ) return false;
 
@@ -131,8 +132,13 @@ function validStaffOrder(order, menu, inventory = []) {
   const total = round2(subtotal - discount + tax);
   const paid  = Number(order.amountPaid);
 
+  // For 'percent' type, order.discount stores the percentage (e.g. 10 for 10%),
+  // not the rupee amount — correctness is proven by taxAmount and total checks below.
+  // For all other types, order.discount is the rupee discount amount.
+  const discountFieldOk = type === 'percent' || near(order.discount, round2(discount));
+
   if (
-    !near(order.discount, round2(discount)) ||
+    !discountFieldOk ||
     !near(order.taxAmount, tax) ||
     !near(order.total, total) ||
     typeof order.amountPaid !== 'number' ||

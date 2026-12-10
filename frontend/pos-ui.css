@@ -1129,6 +1129,25 @@ body.pos-active textarea {
   transform: scale(0.95);
 }
 
+/* Mobile optimizations for add button */
+@media (max-width: 599px) {
+  .pos-add-circle {
+    width: 42px;
+    height: 42px;
+    font-size: 22px;
+    box-shadow: 0 3px 10px rgba(217, 46, 46, 0.25);
+  }
+
+  .pos-add-circle:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 14px rgba(217, 46, 46, 0.3);
+  }
+
+  .pos-add-circle:active {
+    transform: scale(0.92);
+  }
+}
+
 .pos-cart-bar-wrap {
   position: sticky;
   bottom: 0;

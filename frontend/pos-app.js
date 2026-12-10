@@ -590,12 +590,13 @@
       </style></head><body>
         <div class="head"><h1>${esc(DATA.RESTAURANT.name)}</h1><p>${esc(DATA.RESTAURANT.sub)}</p></div>
         <div class="bill-type">${esc(billTitle)}</div>
-        ${billSubtitle ? `<div class="bill-subtype">${esc(billSubtitle)}</div>` : ''}
+        ${billSubtitle ? `<div class="bill-subtype">GST No: ${esc(billSubtitle)}</div>` : ''}
         <div class="meta"><div><b>Order #${no}</b><div style="font-size:10px;color:#666">${esc(dt)}</div></div><span class="badge">${esc(typeBadge)}</span></div>
         ${custBlock}
         <table><thead><tr><th>QTY</th><th>ITEM</th><th>AMT</th></tr></thead><tbody>${rows}</tbody></table>
         ${extrasBlock}
         <div class="tot"><span>TOTAL</span><span>${money(o.total)}</span></div>
+        ${o.paymentMethod ? `<div style="text-align:center;font-size:11px;color:#555;padding:6px 0;border-top:1px dashed #ccc;margin-top:4px">Paid via ${esc(o.paymentMethod)}</div>` : ''}
         <p class="thanks">${esc(DATA.RESTAURANT.footer)}</p>
         <script>
           window.onload = function() {
@@ -2113,6 +2114,11 @@
             <span style="font-size:14px;font-weight:700;color:var(--pos-muted)">TOTAL</span>
             <strong>${money(o.total)}</strong>
           </div>
+
+          ${o.paymentMethod && isOrderPaid(o) ? `
+          <div style="text-align:center;font-size:12px;color:var(--pos-muted);padding:6px 0;border-top:1px dashed #d6d3d1;margin-top:4px">
+            Paid via <strong>${esc(o.paymentMethod)}</strong>
+          </div>` : ''}
 
           ${!isOrderPaid(o) ? `
           <div style="border-top:1px dashed #d6d3d1;padding:10px 0 4px;margin-top:8px">

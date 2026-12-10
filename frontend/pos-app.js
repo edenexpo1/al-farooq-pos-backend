@@ -2588,7 +2588,7 @@
               💳 Card <span style="font-size:12px;font-weight:600">${ui.settlementMethod === 'Card' ? '✓ Swiped' : ''}</span>
             </button>
           </div>
-          <button type="button" class="pos-primary-btn" id="pos-settlement-confirm" style="width:100%;margin-bottom:8px">Confirm & Print Bill</button>
+          <button type="button" class="pos-primary-btn" id="pos-settlement-confirm" style="width:100%;margin-bottom:8px">Confirm Payment</button>
           <button type="button" class="pos-secondary-btn" id="pos-settlement-cancel" style="width:100%">Cancel</button>
         </div>
       </div>
@@ -2662,9 +2662,7 @@
         const paidNo = orderNoOf(o);
         ui.settlementOrderNo = null;
         ui.settlementMethod = 'Cash';
-        // Navigate and print immediately — no waiting for save
         navigate('bill', { orderNo: paidNo, billFresh: false }, false);
-        printThermalBill(o);
         saveState(); // background save
       }
     };

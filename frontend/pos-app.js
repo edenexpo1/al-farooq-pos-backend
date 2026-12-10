@@ -1638,7 +1638,7 @@
             ${item.priceTitle ? '' : DATA.foodMarkSvg(variant.diet || 'Veg')}
             <h3 style="margin:0;font-size:18px;font-weight:700;overflow-wrap:break-word">${esc(displayTitle)}</h3>
           </div>
-          <button type="button" class="pos-dish-close" id="pos-dish-close" aria-label="Close" style="flex-shrink:0;border:0;background:0;font-size:28px;cursor:pointer;color:var(--pos-muted);line-height:1;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center">✕</button>
+          <button type="button" class="pos-dish-close" id="pos-dish-close" aria-label="Close" style="flex-shrink:0;border:0;background:0;font-size:28px;cursor:pointer;color:#666;line-height:1;padding:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;opacity:0.8;transition:opacity 0.2s" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">✕</button>
         </div>
         ${
           showTypes

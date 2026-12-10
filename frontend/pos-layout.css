@@ -869,7 +869,7 @@
 .pos-table-order span,.pos-table-order small{color:var(--muted,#647067)}
 .pos-loyalty-redemption{display:grid;grid-template-columns:minmax(130px,220px) minmax(0,1fr);align-items:end;gap:.5rem .75rem;padding:.6rem 0}
 .pos-loyalty-redemption small{align-self:center;color:var(--muted,#647067);line-height:1.4}
-@media(max-width:600px){.pos-loyalty-redemption{grid-template-columns:1fr}}
+@media (max-width: 600px){.pos-loyalty-redemption{grid-template-columns:1fr}}
 
 
 /* Portrait phones need a full-width dish row; two narrow cards caused names

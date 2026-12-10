@@ -171,6 +171,21 @@ body.pos-active textarea {
   flex-direction: column;
   position: relative;
   background: var(--pos-bg);
+  opacity: 1;
+  transition: opacity .18s ease;
+}
+
+.pos-frame.fading-out {
+  opacity: 0;
+}
+
+.pos-frame.entering {
+  animation: pos-frame-in .18s ease;
+}
+
+@keyframes pos-frame-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .pos-frame.home-frame {
@@ -186,6 +201,24 @@ body.pos-active textarea {
   .pos-frame.home-frame {
     max-width: 480px;
     padding-top: 28px;
+  }
+}
+
+@media (min-width: 768px) {
+  .pos-frame {
+    max-width: 900px;
+  }
+  .pos-frame.home-frame {
+    max-width: 640px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pos-frame {
+    max-width: min(1400px, calc(100vw - 48px));
+  }
+  .pos-frame.home-frame {
+    max-width: 760px;
   }
 }
 
@@ -652,6 +685,12 @@ body.pos-active textarea {
 @media (min-width: 600px) {
   .pos-table-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .pos-table-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   }
 }
 

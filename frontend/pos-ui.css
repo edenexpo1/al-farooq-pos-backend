@@ -1831,24 +1831,39 @@ body.pos-active textarea {
   color: var(--pos-muted);
   text-transform: uppercase;
   text-align: left;
-  padding: 0 0 6px;
+  padding: 0 8px 6px 0;
   background: transparent;
   border: 0;
+}
+
+.pos-receipt-table th:first-child {
+  padding-left: 0;
+  width: 32px;
 }
 
 .pos-receipt-table th:last-child,
 .pos-receipt-table td:last-child {
   text-align: right;
+  padding-right: 0;
 }
 
 .pos-receipt-table td {
-  padding: 5px 0;
+  padding: 6px 8px 6px 0;
+  vertical-align: middle;
+}
+
+.pos-receipt-table td:first-child {
+  padding-left: 0;
+  width: 32px;
+  text-align: center;
+  font-weight: 700;
 }
 
 .pos-receipt-total {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: space-between;
+  gap: 12px;
   padding: 12px 0 8px;
   border-top: 1px dashed #d6d3d1;
   border-bottom: 1px dashed #d6d3d1;
@@ -1857,6 +1872,7 @@ body.pos-active textarea {
 .pos-receipt-total strong {
   font-size: 22px;
   font-weight: 800;
+  text-align: right;
 }
 
 /* Closed Orders (Screen 18) */

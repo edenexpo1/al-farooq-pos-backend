@@ -5,19 +5,28 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Colors, Fonts, Radius, Shadows } from '../../theme';
-import { menuItems, categories, MenuItem } from '../../data/menu';
+import { useAppStore, BackendMenuItem } from '../../store/appStore';
+type MenuItem = BackendMenuItem & { variants?: any[]; diet?: string };
 import { useOrderStore, calcSubtotal, calcTotal, OrderItem } from '../../store/orderStore';
 
 export default function OrderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { getOrder, addItem, updateItemQty, removeItem, setDiscount, cancelOrder } = useOrderStore();
+  const { menu: backendMenu } = useAppStore();
   const [activeCat, setActiveCat] = useState('all');
   const [search, setSearch] = useState('');
   const [variantModal, setVariantModal] = useState<{ item: MenuItem; variant?: string } | null>(null);
 
   const order = getOrder(id);
   if (!order) return null;
+
+  const menuItems: MenuItem[] = backendMenu.length > 0 ? backendMenu : [];
+  const catNames = Array.from(new Set(menuItems.map(m => m.category)));
+  const categories = [
+    { id: 'all', name: 'All', emoji: '🍽️' },
+    ...catNames.map(c => ({ id: c, name: c, emoji: '◈' })),
+  ];
 
   const filtered = menuItems.filter(m =>
     (activeCat === 'all' || m.category === activeCat) &&

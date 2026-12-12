@@ -5,6 +5,8 @@ import * as Print from 'expo-print';
 import * as Haptics from 'expo-haptics';
 import { Colors, Fonts, Radius, Shadows } from '../../theme';
 import { useOrderStore, calcSubtotal, calcTotal, PaymentMethod } from '../../store/orderStore';
+import { useAuthStore } from '../../store/authStore';
+import { useAppStore } from '../../store/appStore';
 
 const PAYMENT_METHODS: { id: PaymentMethod; label: string; emoji: string }[] = [
   { id: 'cash', label: 'Cash', emoji: '💵' },
@@ -16,6 +18,8 @@ export default function CheckoutScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { getOrder, payOrder, setDiscount } = useOrderStore();
+  const { token } = useAuthStore();
+  const { addOrder } = useAppStore();
   const [payMethod, setPayMethod] = useState<PaymentMethod>('cash');
   const [discountInput, setDiscountInput] = useState('');
 
@@ -28,6 +32,21 @@ export default function CheckoutScreen() {
   const handlePay = async () => {
     payOrder(id, payMethod);
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+    // Sync to backend
+    if (token && order) {
+      const typeMap: Record<string, string> = { 'dine-in': 'Dine-in', 'takeaway': 'Takeaway', 'delivery': 'Delivery' };
+      await addOrder(token, {
+        type: typeMap[order.type] || order.type,
+        table: order.tableNumber ? `Table ${order.tableNumber}` : undefined,
+        customer: order.customerName || 'Walk-in',
+        items: order.items.map(i => ({ menuItemId: i.menuItemId, name: i.name, quantity: i.qty, price: i.price })),
+        total,
+        status: 'Served',
+        payment: 'Paid',
+      });
+    }
+
     Alert.alert('Payment Done!', `₹${total} received via ${payMethod.toUpperCase()}`, [
       { text: 'Print Receipt', onPress: () => printReceipt() },
       { text: 'Done', onPress: () => router.replace('/') },

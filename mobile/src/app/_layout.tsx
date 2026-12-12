@@ -25,13 +25,16 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="login" />
         <Stack.Screen name="index" />
-        <Stack.Screen name="pos" />
+        <Stack.Screen name="orders" />
+        <Stack.Screen name="menu-mgmt" />
+        <Stack.Screen name="inventory" />
         <Stack.Screen name="tables" />
-        <Stack.Screen name="order/[id]" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="checkout/[id]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="closed" />
         <Stack.Screen name="new-order" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="order/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="checkout/[id]" options={{ presentation: 'modal' }} />
       </Stack>
     </GestureHandlerRootView>
   );

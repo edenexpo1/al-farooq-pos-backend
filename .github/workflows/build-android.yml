@@ -14,16 +14,29 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Check mobile folder exists
+        id: check
+        run: |
+          if [ -d "mobile" ]; then
+            echo "has_mobile=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_mobile=false" >> $GITHUB_OUTPUT
+            echo "No mobile/ folder found — skipping APK build."
+          fi
+
       - name: Setup Node.js
+        if: steps.check.outputs.has_mobile == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
+        if: steps.check.outputs.has_mobile == 'true'
         working-directory: mobile
         run: npm install
 
       - name: Build APK
+        if: steps.check.outputs.has_mobile == 'true'
         working-directory: mobile
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

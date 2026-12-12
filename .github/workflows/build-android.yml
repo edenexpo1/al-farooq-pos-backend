@@ -17,7 +17,7 @@ jobs:
       - name: Check if this is the mobile repo
         id: check
         run: |
-          if [ "${{ github.repository }}" = "abdulazeem10-dev/al-farooq-pos" ] && [ -d "mobile" ]; then
+          if [ "${{ github.repository }}" = "sameer-810/al-farooq-pos-frontend" ] && [ -d "mobile" ]; then
             echo "has_mobile=true" >> $GITHUB_OUTPUT
           else
             echo "has_mobile=false" >> $GITHUB_OUTPUT

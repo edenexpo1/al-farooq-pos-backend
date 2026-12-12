@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'mobile/**'
+  workflow_dispatch:
 
 jobs:
   build:
@@ -16,17 +17,16 @@ jobs:
         with:
           node-version: 20
 
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm install
+
       - name: Setup EAS
-        run: npm install -g eas-cli
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Build APK
-        env:
-          EAS_TOKEN: ${{ secrets.EAS_TOKEN }}
         working-directory: mobile
-        run: eas build --platform android --build-type apk --non-interactive
-
-      - name: Build AAB
-        env:
-          EAS_TOKEN: ${{ secrets.EAS_TOKEN }}
-        working-directory: mobile
-        run: eas build --platform android --build-type aab --non-interactive
+        run: eas build --platform android --profile preview --non-interactive

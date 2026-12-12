@@ -14,14 +14,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Check mobile folder exists
+      - name: Check if this is the mobile repo
         id: check
         run: |
-          if [ -d "mobile" ]; then
+          if [ "${{ github.repository }}" = "abdulazeem10-dev/al-farooq-pos" ] && [ -d "mobile" ]; then
             echo "has_mobile=true" >> $GITHUB_OUTPUT
           else
             echo "has_mobile=false" >> $GITHUB_OUTPUT
-            echo "No mobile/ folder found — skipping APK build."
+            echo "Not the mobile repo — skipping APK build."
           fi
 
       - name: Setup Node.js

@@ -1,4 +1,4 @@
-export const Colors = {
+export const LightColors = {
   red: '#D92E2E',
   redHover: '#C42525',
   redSoft: '#FDECEC',
@@ -14,7 +14,30 @@ export const Colors = {
   white: '#FFFFFF',
   black: '#000000',
   overlay: 'rgba(0,0,0,0.5)',
+  sidebar: '#F8F8F8',
 };
+
+export const DarkColors = {
+  red: '#D92E2E',
+  redHover: '#C42525',
+  redSoft: '#3D1515',
+  bg: '#141414',
+  card: '#1E1E1E',
+  ink: '#F5F5F5',
+  muted: '#9CA3AF',
+  border: '#2D2D2D',
+  success: '#22C55E',
+  successBg: '#14532D',
+  warning: '#F59E0B',
+  warningBg: '#451A03',
+  white: '#FFFFFF',
+  black: '#000000',
+  overlay: 'rgba(0,0,0,0.7)',
+  sidebar: '#1A1A1A',
+};
+
+// Default export keeps backward compatibility
+export const Colors = LightColors;
 
 export const Fonts = {
   regular: 'Poppins_400Regular',

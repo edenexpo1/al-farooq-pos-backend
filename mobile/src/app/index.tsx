@@ -1,15 +1,18 @@
 import { useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView, ActivityIndicator } from 'react-native';
 import { useRouter, Redirect } from 'expo-router';
-import { Colors, Fonts, Radius, Shadows } from '../theme';
+import { Fonts, Radius, Shadows, DarkColors, LightColors } from '../theme';
 import { useAuthStore } from '../store/authStore';
 import { useAppStore } from '../store/appStore';
+import { useThemeStore } from '../store/themeStore';
 import { BottomNav } from '../components/bottom-nav';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { token, logout } = useAuthStore();
   const { orders, inventory, loading, loadState } = useAppStore();
+  const { isDark, toggle } = useThemeStore();
+  const C = isDark ? DarkColors : LightColors;
 
   if (!token) return <Redirect href="/login" />;
 
@@ -32,16 +35,21 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: C.bg }]}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: C.card, borderBottomColor: C.border }]}>
         <View>
-          <Text style={styles.logo}>Al-Farooq</Text>
-          <Text style={styles.branch}>Main Branch · Restaurant POS</Text>
+          <Text style={[styles.logo, { color: C.red }]}>Al-Farooq</Text>
+          <Text style={[styles.branch, { color: C.muted }]}>Main Branch · Restaurant POS</Text>
         </View>
-        <TouchableOpacity onPress={handleLogout} style={styles.logoutBtn}>
-          <Text style={styles.logoutText}>↪</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TouchableOpacity onPress={toggle} style={styles.logoutBtn}>
+            <Text style={{ fontSize: 20 }}>{isDark ? '☀️' : '🌙'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleLogout} style={styles.logoutBtn}>
+            <Text style={[styles.logoutText, { color: C.muted }]}>↪</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {loading ? (
